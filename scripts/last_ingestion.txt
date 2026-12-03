@@ -1,0 +1,4 @@
+﻿Derniere ingestion : 2026-10-26 21:14:51
+Duree              : 169.3 min
+Whisper modele     : large-v3
+Log complet        : D:\Repos\Bibliotheque-numerique-EAE\scripts\logs\ingestion_2026-10-26_1825.log

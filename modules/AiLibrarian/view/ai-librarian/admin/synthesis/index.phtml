@@ -1,0 +1,200 @@
+<?php
+$this->htmlElement('body')->appendAttribute('class', 'ai-librarian-synthesis');
+$this->headTitle('Memoire de Syntheses');
+$baseUrl = $this->url('admin/ai-librarian/synthesis');
+?>
+<style>
+.sy-wrap { max-width: 100%; padding: 12px; }
+.sy-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+.sy-head h2 { margin: 0; }
+.sy-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+.sy-card { padding: 10px 14px; background: #f7f7fa; border: 1px solid #e0e0e6; border-radius: 6px; }
+.sy-card h4 { margin: 0 0 6px 0; font-size: 11px; text-transform: uppercase; color: #555; letter-spacing: .5px; }
+.sy-card .num { font-size: 24px; font-weight: 600; color: #222; }
+.sy-tabs { display: flex; gap: 4px; border-bottom: 2px solid #e0e0e6; margin-bottom: 16px; }
+.sy-tab { padding: 8px 14px; cursor: pointer; border: none; background: none; font-size: 14px; color: #555; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.sy-tab.active { color: #1a5fbc; border-bottom-color: #1a5fbc; font-weight: 600; }
+.sy-phase-box { padding: 20px; background: #fffbe7; border: 1px solid #ecd97b; border-radius: 6px; margin-bottom: 20px; }
+.sy-phase-box h3 { margin: 0 0 10px 0; color: #6d4c00; display: flex; justify-content: space-between; align-items: center; }
+.sy-phase-box .meta { font-size: 12px; color: #777; margin-bottom: 10px; }
+.sy-phase-box textarea { width: 100%; min-height: 400px; font-family: 'Courier New', monospace; font-size: 13px; padding: 12px; border: 1px solid #ccc; border-radius: 4px; }
+.sy-phase-box button { padding: 8px 16px; margin-top: 10px; cursor: pointer; }
+.sy-list { display: flex; flex-direction: column; gap: 10px; }
+.sy-item { padding: 14px 18px; background: #fff; border: 1px solid #e0e0e6; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+.sy-item:hover { border-color: #1a5fbc; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.sy-item .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.sy-item .canonical { font-weight: 600; color: #222; }
+.sy-item .meta { font-size: 12px; color: #777; }
+.sy-status { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.sy-status.draft { background: #ffe0b2; color: #6d4400; }
+.sy-status.pending { background: #bbdefb; color: #0d47a1; }
+.sy-status.validated { background: #c8e6c9; color: #1b5e20; }
+.sy-status.obsolete { background: #eceff1; color: #555; }
+.sy-status.rejected { background: #ffcdd2; color: #b71c1c; }
+.sy-detail-panel { position: fixed; top: 0; right: 0; width: 50vw; height: 100vh; background: #fff; box-shadow: -4px 0 20px rgba(0,0,0,0.2); z-index: 1000; overflow-y: auto; padding: 24px; transform: translateX(100%); transition: transform 0.3s; }
+.sy-detail-panel.open { transform: translateX(0); }
+.sy-detail-panel .close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border: 1px solid #ccc; border-radius: 50%; background: transparent; cursor: pointer; }
+.sy-detail-panel h2 { margin: 0 0 20px 0; padding-right: 40px; }
+.sy-detail-panel .block { margin-bottom: 24px; }
+.sy-detail-panel .block h4 { margin: 0 0 8px 0; font-size: 12px; letter-spacing: 2px; color: #1a5fbc; text-transform: uppercase; }
+.sy-detail-panel pre { background: #f5f5f5; padding: 12px; border-radius: 4px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; }
+.sy-actions { display: flex; gap: 8px; margin-top: 16px; }
+.sy-actions button { padding: 6px 12px; cursor: pointer; }
+.sy-actions .btn-v { background: #4caf50; color: #fff; border: none; }
+.sy-actions .btn-r { background: #f44336; color: #fff; border: none; }
+.sy-actions .btn-o { background: #999; color: #fff; border: none; }
+.sy-agent { background: #f0f4ff; border-left: 3px solid #1a5fbc; padding: 10px 12px; margin-bottom: 8px; border-radius: 4px; }
+.sy-agent h5 { margin: 0 0 4px 0; font-size: 13px; }
+.sy-agent small { color: #777; font-size: 11px; }
+</style>
+
+<div class="sy-wrap">
+    <div class="sy-head">
+        <h2>Memoire de Syntheses (V2.0)</h2>
+        <a href="<?= $this->url('admin/ai-librarian') ?>">&larr; Retour AI Librarian</a>
+    </div>
+
+    <div class="sy-stats">
+        <div class="sy-card"><h4>Total syntheses</h4><div class="num"><?= $stats['total'] ?></div></div>
+        <div class="sy-card"><h4>Validees</h4><div class="num"><?= $stats['validated'] ?></div></div>
+        <div class="sy-card"><h4>Pending</h4><div class="num"><?= $stats['pending'] ?></div></div>
+        <div class="sy-card"><h4>Draft</h4><div class="num"><?= $stats['draft'] ?></div></div>
+        <div class="sy-card"><h4>Total usage</h4><div class="num"><?= $stats['total_usage'] ?></div></div>
+    </div>
+
+    <div class="sy-tabs">
+        <button class="sy-tab active" data-tab="phase">Phase doctrinale</button>
+        <button class="sy-tab" data-tab="syntheses">Syntheses</button>
+    </div>
+
+    <div id="tabPhase">
+        <?php if ($phase): ?>
+            <div class="sy-phase-box">
+                <h3>Phase doctrinale actuelle : <?= $this->escapeHtml($phase['phase_name']) ?></h3>
+                <div class="meta">Depuis <?= $this->escapeHtml($phase['starts_at'] ?? 'N/A') ?> &middot; <?= strlen($phase['content']) ?> caracteres</div>
+                <textarea id="phaseContent"><?= $this->escapeHtml($phase['content']) ?></textarea>
+                <button onclick="savePhase(<?= (int) $phase['id'] ?>)">Enregistrer la phase actuelle</button>
+                <small style="color:#777; margin-left:10px;">Les 4 agents du college liront ce texte a chaque evaluation.</small>
+            </div>
+        <?php else: ?>
+            <p>Aucune phase doctrinale active. Lance <code>install_doctrinal_phase.php</code>.</p>
+        <?php endif; ?>
+    </div>
+
+    <div id="tabSyntheses" style="display:none;">
+        <div style="margin-bottom:10px;">
+            <select id="filterStatus" onchange="loadList()">
+                <option value="">Tous statuts</option>
+                <option value="validated">Validated</option>
+                <option value="pending">Pending</option>
+                <option value="draft">Draft</option>
+                <option value="obsolete">Obsolete</option>
+                <option value="rejected">Rejected</option>
+            </select>
+        </div>
+        <div id="synthList" class="sy-list">Chargement...</div>
+    </div>
+</div>
+
+<!-- Detail panel -->
+<div class="sy-detail-panel" id="detailPanel">
+    <button class="close" onclick="closeDetail()">x</button>
+    <div id="detailContent">Chargement...</div>
+</div>
+
+<script>
+const BASE = <?= json_encode($baseUrl) ?>;
+
+document.querySelectorAll('.sy-tab').forEach(t => {
+    t.addEventListener('click', () => {
+        document.querySelectorAll('.sy-tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById('tabPhase').style.display = t.dataset.tab === 'phase' ? '' : 'none';
+        document.getElementById('tabSyntheses').style.display = t.dataset.tab === 'syntheses' ? '' : 'none';
+        if (t.dataset.tab === 'syntheses') loadList();
+    });
+});
+
+async function savePhase(id) {
+    const content = document.getElementById('phaseContent').value;
+    const body = new URLSearchParams({ id, content, is_active: 1 });
+    const res = await fetch(BASE + '/update-phase', { method: 'POST', body });
+    const data = await res.json();
+    alert(data.updated ? 'Phase enregistree.' : ('Erreur: ' + (data.error || 'inconnue')));
+}
+
+async function loadList() {
+    const status = document.getElementById('filterStatus').value;
+    const url = BASE + '/list' + (status ? '?status=' + encodeURIComponent(status) : '');
+    const res = await fetch(url);
+    const data = await res.json();
+    const list = document.getElementById('synthList');
+    if (!data.rows.length) { list.innerHTML = '<em>Aucune synthese.</em>'; return; }
+    list.innerHTML = data.rows.map(r => `
+        <div class="sy-item" onclick="openDetail(${r.id})">
+            <div class="top">
+                <span class="canonical">${esc(r.question_canonical)}</span>
+                <span class="sy-status ${r.status}">${r.status}</span>
+            </div>
+            <div class="meta">
+                variants: ${(r.question_variants||[]).map(v => '"' + esc(v) + '"').join(', ')}
+                &middot; attempts=${r.attempt_count} usage=${r.usage_count}
+                &middot; MAJ ${r.updated_at}
+            </div>
+        </div>
+    `).join('');
+}
+
+async function openDetail(id) {
+    const panel = document.getElementById('detailPanel');
+    document.getElementById('detailContent').innerHTML = 'Chargement...';
+    panel.classList.add('open');
+    const res = await fetch(BASE + '/detail?id=' + id);
+    const data = await res.json();
+    if (data.error) { document.getElementById('detailContent').innerHTML = '<em>' + esc(data.error) + '</em>'; return; }
+    const s = data.synthesis;
+    let html = `<h2>Synthese #${s.id}</h2>
+        <div class="block"><h4>Statut</h4>
+            <span class="sy-status ${s.status}">${s.status}</span>
+            &middot; attempts=${s.attempt_count} &middot; usage=${s.usage_count}
+            <div class="sy-actions">
+                <button class="btn-v" onclick="updateStatus(${s.id}, 'validated')">&#10003; Valider</button>
+                <button class="btn-o" onclick="updateStatus(${s.id}, 'obsolete')">Obsolete</button>
+                <button class="btn-r" onclick="deleteSynth(${s.id})">&#10007; Supprimer</button>
+            </div>
+        </div>
+        <div class="block"><h4>Question canonique</h4><pre>${esc(s.question_canonical)}</pre></div>
+        <div class="block"><h4>Variantes</h4><pre>${esc(JSON.stringify(s.question_variants || [], null, 2))}</pre></div>
+        <div class="block"><h4>Synthese consolidee (v2)</h4><pre>${esc(JSON.stringify(s.synthesis_json || {}, null, 2))}</pre></div>
+        <div class="block"><h4>Propositions des agents du college</h4>`;
+    (data.audits || []).forEach(a => {
+        html += `<div class="sy-agent">
+            <h5>${esc(a.agent_name)} - ${esc(a.verdict)} (conf ${a.confidence}, ${a.duration_ms}ms)</h5>
+            <small>modele: ${esc(a.model_used)}</small>
+            <div style="font-size:12px; margin-top:6px;">${esc(a.details || '')}</div>
+        </div>`;
+    });
+    html += '</div>';
+    document.getElementById('detailContent').innerHTML = html;
+}
+
+async function updateStatus(id, status) {
+    const body = new URLSearchParams({ id, status });
+    await fetch(BASE + '/update-status', { method: 'POST', body });
+    openDetail(id);
+    loadList();
+}
+
+async function deleteSynth(id) {
+    if (!confirm('Supprimer la synthese #' + id + ' ?')) return;
+    const body = new URLSearchParams({ id });
+    await fetch(BASE + '/delete', { method: 'POST', body });
+    closeDetail();
+    loadList();
+}
+
+function closeDetail() { document.getElementById('detailPanel').classList.remove('open'); }
+window.closeDetail = closeDetail;
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])); }
+</script>

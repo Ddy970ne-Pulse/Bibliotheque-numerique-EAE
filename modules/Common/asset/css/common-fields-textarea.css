@@ -1,0 +1,230 @@
+/**
+ * Manage form element FieldsTextarea in Omeka admin context.
+ */
+
+@media all {
+    .common-fields-textarea-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        margin-top: 6px;
+
+        & .common-fields-textarea-toggle,
+        & .cft-preview-toggle {
+            margin-left: auto !important;
+        }
+
+        & .common-fields-textarea-toggle + .cft-preview-toggle {
+            margin-left: 0 !important;
+        }
+    }
+
+    .common-fields-textarea-editor {
+        margin: 0.25rem 0;
+        & .cft-row {
+            margin-bottom: 0.25rem;
+            padding: 0.25rem;
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 3px;
+        }
+
+        & .cft-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        & .cft-line1 {
+            flex-wrap: nowrap;
+            margin-bottom: 0.25rem;
+        }
+
+        & .cft-row input,
+        & .cft-row select {
+            width: auto !important;
+            min-width: 0;
+            margin: 0;
+            display: inline-block;
+        }
+
+        & .cft-drag {
+            cursor: move;
+            padding: 0 0.25rem;
+            color: #888;
+        }
+
+        & .cft-move {
+            display: inline-flex;
+            flex-direction: column;
+            flex: 0 0 auto;
+            border: 1px solid #bbb;
+            border-radius: 3px;
+            overflow: hidden;
+            line-height: 1;
+            & button {
+                border: 0 !important;
+                border-radius: 0 !important;
+                background: #f4f4f4 !important;
+                color: #555;
+                cursor: pointer;
+                padding: 1px 5px !important;
+                margin: 0 !important;
+                min-height: 0 !important;
+                height: auto !important;
+                font-size: 0.8em;
+                line-height: 1.1;
+                & + button {
+                    border-top: 1px solid #bbb !important;
+                }
+
+                &:disabled {
+                    opacity: 0.35;
+                    cursor: default;
+                }
+            }
+        }
+
+        & .cft-name {
+            flex: 0 0 7rem;
+        }
+
+        & .cft-type {
+            flex: 0 0 8rem;
+        }
+
+        & .cft-label {
+            flex: 1 1 5rem;
+            min-width: 3rem;
+        }
+
+        & .cft-required-wrap {
+            flex: 0 0 auto;
+            width: auto !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.15rem;
+            margin: 0 auto 0 1.25em;
+            white-space: nowrap;
+        }
+
+        & .cft-remove-field {
+            flex: 0 0 auto;
+            border: 0 !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            color: #999;
+            cursor: pointer;
+            &:hover {
+                color: #b00;
+            }
+        }
+
+        & .cft-drag {
+            cursor: grab;
+        }
+
+        & .cft-row.cft-dragging {
+            opacity: 0.5;
+        }
+
+        & .cft-subactions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.75rem;
+            margin: 0.25rem 0;
+        }
+
+        & .cft-subaction {
+            border: 0 !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            cursor: pointer;
+            color: #555;
+            font-size: 0.85em;
+            padding: 0;
+        }
+
+        & .cft-subaction:focus-visible,
+        & .cft-remove-field:focus-visible {
+            outline: 2px solid #555 !important;
+            outline-offset: 1px;
+        }
+
+        & .cft-move:has(button:focus-visible) {
+            outline: 2px solid #555;
+            outline-offset: 1px;
+        }
+    }
+
+    .common-fields-textarea-editor .o-icon-add::before,
+    .common-fields-textarea-actions .o-icon-add::before {
+        margin-right: 0.35em;
+    }
+
+    .common-fields-textarea-editor {
+        & .cft-sub {
+            margin: 0.25rem 0 0 2rem;
+            padding-left: 0.5rem;
+            border-left: 2px solid rgba(0, 0, 0, 0.12);
+        }
+
+        & .cft-sub-title {
+            display: block;
+            font-weight: bold;
+            font-size: 0.85em;
+            color: #555;
+            margin-bottom: 0.15rem;
+        }
+
+        & .cft-sub {
+            & .common-pairs-rows {
+                margin-bottom: 0.15rem;
+            }
+            & .common-pairs-row input {
+                width: 100% !important;
+            }
+        }
+    }
+
+    .cft-preview-panel {
+        margin: 0.5rem 0;
+        padding: 0.75rem;
+        background: #fff;
+        border: 1px dashed rgba(0, 0, 0, 0.25);
+        border-radius: 3px;
+    }
+
+    .cft-preview-field {
+        margin-bottom: 0.5rem;
+        & > label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 0.15rem;
+        }
+
+        & input:not([type=checkbox]):not([type=radio]),
+        & select,
+        & textarea {
+            width: 100%;
+            max-width: 30rem;
+        }
+    }
+
+    .cft-preview-choice {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.15rem;
+        margin-right: 0.75rem;
+        font-weight: normal;
+    }
+
+    .cft-preview-actions {
+        margin-top: 0.5rem;
+    }
+}

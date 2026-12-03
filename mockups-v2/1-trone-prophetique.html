@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup 1 — Le Trône Prophétique</title>
+<style>
+:root {
+  --noir: #0a0708;
+  --noir-profond: #030102;
+  --cardinal: #8b0e18;
+  --cardinal-clair: #b8171f;
+  --or: #c4a34a;
+  --or-clair: #e6c76e;
+  --parchemin: #f0e6d0;
+  --parchemin-fonce: #d9c9a3;
+  --gris-brume: #6b5c50;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--noir-profond);
+  color: var(--parchemin);
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap');
+
+/* Ambiance fond */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(ellipse at top, rgba(139,14,24,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom, rgba(196,163,74,0.08) 0%, transparent 60%),
+    var(--noir-profond);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1;
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0, transparent 2px, rgba(196,163,74,0.015) 2px, rgba(196,163,74,0.015) 4px);
+  pointer-events: none;
+}
+
+/* === HEADER === */
+header {
+  position: fixed; top: 0; left: 0; right: 0;
+  padding: 20px 40px;
+  display: flex; justify-content: space-between; align-items: center;
+  z-index: 100;
+  background: linear-gradient(to bottom, rgba(3,1,2,0.95) 0%, rgba(3,1,2,0) 100%);
+  backdrop-filter: blur(8px);
+  transition: all 0.3s;
+}
+.logo {
+  font-size: 22px; font-weight: 500; letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--or);
+  position: relative;
+}
+.logo::before {
+  content: '☩'; margin-right: 12px; color: var(--cardinal-clair);
+  font-size: 18px;
+}
+nav ul {
+  list-style: none; display: flex; gap: 40px;
+}
+nav a {
+  color: var(--parchemin); text-decoration: none;
+  font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+  transition: color 0.3s;
+  position: relative;
+  font-family: 'Inter', sans-serif; font-weight: 300;
+}
+nav a:hover { color: var(--or-clair); }
+nav a::after {
+  content: ''; position: absolute; bottom: -6px; left: 0;
+  width: 0; height: 1px; background: var(--or);
+  transition: width 0.3s;
+}
+nav a:hover::after { width: 100%; }
+
+/* === HERO === */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; padding: 0 40px;
+}
+.hero-content { text-align: center; max-width: 900px; z-index: 2; }
+.hero .kicker {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px; letter-spacing: 6px; text-transform: uppercase;
+  color: var(--or); opacity: 0;
+  animation: fadeUp 1s ease 0.3s forwards;
+}
+.hero h1 {
+  font-size: clamp(48px, 8vw, 108px);
+  font-weight: 500; line-height: 1.05;
+  margin: 30px 0;
+  color: var(--parchemin);
+  opacity: 0;
+  animation: fadeUp 1.4s ease 0.6s forwards;
+}
+.hero h1 em {
+  font-style: italic; color: var(--cardinal-clair);
+  font-weight: 400;
+}
+.hero .lede {
+  font-size: 20px; max-width: 600px; margin: 0 auto 40px;
+  color: var(--parchemin-fonce); opacity: 0;
+  animation: fadeUp 1.4s ease 1s forwards;
+  font-weight: 300;
+}
+.hero .actions {
+  display: flex; gap: 20px; justify-content: center;
+  opacity: 0; animation: fadeUp 1.4s ease 1.4s forwards;
+}
+.btn {
+  padding: 16px 36px; border: 1px solid var(--or);
+  color: var(--or); text-decoration: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+  transition: all 0.4s cubic-bezier(0.2, 0.8, 0.4, 1);
+  position: relative; overflow: hidden;
+  background: transparent;
+}
+.btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--or); transform: translateY(101%);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.4, 1);
+  z-index: -1;
+}
+.btn:hover { color: var(--noir-profond); }
+.btn:hover::before { transform: translateY(0); }
+.btn-primary { background: var(--cardinal); border-color: var(--cardinal); color: var(--parchemin); }
+.btn-primary::before { background: var(--cardinal-clair); }
+.btn-primary:hover { color: var(--parchemin); }
+
+/* Ornement cardinal derriere le hero */
+.hero-ornament {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(90vw, 900px); height: min(90vw, 900px);
+  pointer-events: none;
+  opacity: 0.15;
+  animation: rotate 200s linear infinite;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes rotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* === CHRONOLOGIE === */
+.chronologie {
+  padding: 120px 40px; position: relative;
+  border-top: 1px solid rgba(196,163,74,0.2);
+  border-bottom: 1px solid rgba(196,163,74,0.2);
+}
+.section-title {
+  text-align: center; margin-bottom: 100px;
+}
+.section-title .kicker {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+  color: var(--or);
+}
+.section-title h2 {
+  font-size: clamp(36px, 5vw, 64px); font-weight: 500;
+  margin: 20px 0; color: var(--parchemin);
+}
+.section-title .ornement {
+  display: flex; align-items: center; justify-content: center;
+  gap: 20px; color: var(--or); font-size: 14px;
+  margin-top: 20px;
+}
+.section-title .ornement::before,
+.section-title .ornement::after {
+  content: ''; height: 1px; width: 100px;
+  background: linear-gradient(to right, transparent, var(--or), transparent);
+}
+
+.timeline {
+  max-width: 1000px; margin: 0 auto;
+  position: relative;
+}
+.timeline::before {
+  content: ''; position: absolute; left: 50%; top: 0; bottom: 0;
+  width: 2px; background: linear-gradient(to bottom,
+    transparent, var(--or) 5%, var(--or) 95%, transparent);
+  transform: translateX(-50%);
+}
+.epoch {
+  position: relative; padding: 40px 0;
+  display: grid; grid-template-columns: 1fr 60px 1fr;
+  gap: 40px; align-items: center;
+  opacity: 0; transform: translateY(50px);
+  transition: all 1s cubic-bezier(0.2, 0.8, 0.4, 1);
+}
+.epoch.visible { opacity: 1; transform: translateY(0); }
+.epoch .marker {
+  width: 60px; height: 60px;
+  background: var(--noir-profond);
+  border: 2px solid var(--or);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--or); font-size: 20px; font-weight: 500;
+  position: relative; z-index: 2;
+  transition: all 0.4s;
+}
+.epoch.critique .marker {
+  background: var(--cardinal);
+  border-color: var(--cardinal-clair);
+  color: var(--parchemin);
+  box-shadow: 0 0 30px rgba(184,23,31,0.5);
+}
+.epoch:hover .marker { transform: scale(1.15) rotate(45deg); }
+.epoch .content {
+  padding: 30px;
+  border: 1px solid rgba(196,163,74,0.2);
+  background: rgba(10,7,8,0.6);
+  transition: all 0.4s;
+  cursor: pointer;
+}
+.epoch .content:hover {
+  border-color: var(--or);
+  background: rgba(10,7,8,0.9);
+  transform: translateY(-4px);
+}
+.epoch:nth-child(odd) .content { grid-column: 1; text-align: right; }
+.epoch:nth-child(odd) .filler { grid-column: 3; }
+.epoch:nth-child(even) .filler { grid-column: 1; }
+.epoch:nth-child(even) .content { grid-column: 3; }
+
+.epoch .date {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px; letter-spacing: 3px;
+  color: var(--or); text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.epoch h3 {
+  font-size: 28px; font-weight: 500;
+  color: var(--parchemin); margin-bottom: 10px;
+}
+.epoch p {
+  color: var(--parchemin-fonce);
+  font-size: 15px; line-height: 1.7;
+}
+
+/* === CARTE PROPHETIQUE === */
+.carte-prophetique {
+  padding: 120px 40px;
+  background: radial-gradient(circle at center, rgba(139,14,24,0.05), transparent 70%);
+}
+.carte-container {
+  max-width: 1200px; margin: 60px auto 0;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center;
+}
+.carte-visual {
+  aspect-ratio: 1;
+  border: 1px solid rgba(196,163,74,0.3);
+  background: rgba(10,7,8,0.5);
+  position: relative; padding: 40px;
+  display: flex; align-items: center; justify-content: center;
+}
+.carte-visual svg {
+  width: 100%; height: 100%;
+}
+.royaume-node {
+  cursor: pointer;
+  transition: all 0.4s;
+}
+.royaume-node:hover circle { fill: var(--cardinal); }
+.royaume-node:hover text { fill: var(--parchemin); }
+.royaume-node text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px; fill: var(--or);
+  text-anchor: middle;
+  transition: fill 0.4s;
+}
+.carte-text .kicker {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+  color: var(--or);
+}
+.carte-text h2 {
+  font-size: 48px; font-weight: 500;
+  margin: 20px 0 30px; color: var(--parchemin);
+}
+.carte-text p {
+  font-size: 17px; color: var(--parchemin-fonce);
+  margin-bottom: 20px;
+}
+.carte-text em {
+  font-style: italic; color: var(--or-clair);
+}
+
+/* === ASSISTANT IA === */
+.assistant {
+  padding: 120px 40px;
+  border-top: 1px solid rgba(196,163,74,0.2);
+}
+.assistant-wrap {
+  max-width: 900px; margin: 60px auto 0;
+  border: 1px solid rgba(196,163,74,0.3);
+  background: rgba(10,7,8,0.7);
+  padding: 40px;
+  position: relative;
+}
+.assistant-wrap::before {
+  content: '☩ CONSULTATION ☩';
+  position: absolute; top: -12px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--noir-profond);
+  color: var(--or); letter-spacing: 6px; font-size: 11px;
+  padding: 0 20px; font-family: 'Inter', sans-serif;
+}
+.assistant-question {
+  font-size: 22px; color: var(--parchemin);
+  margin-bottom: 30px; font-style: italic;
+  padding: 20px; border-left: 3px solid var(--or);
+  padding-left: 25px;
+}
+.assistant-answer {
+  font-size: 17px; color: var(--parchemin-fonce);
+  line-height: 1.8; margin-bottom: 20px;
+}
+.assistant-answer::first-letter {
+  font-size: 56px; font-weight: 500; color: var(--cardinal-clair);
+  float: left; padding-right: 12px; padding-top: 4px;
+  line-height: 1;
+}
+.assistant-sources {
+  margin-top: 40px; padding-top: 30px;
+  border-top: 1px solid rgba(196,163,74,0.2);
+}
+.source-tag {
+  display: inline-block; padding: 8px 16px;
+  border: 1px solid var(--or); color: var(--or);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px; letter-spacing: 2px;
+  margin: 5px 10px 5px 0;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.source-tag:hover {
+  background: var(--or); color: var(--noir-profond);
+}
+
+/* === FICHE === */
+.fiche-preview {
+  padding: 120px 40px;
+  background: rgba(10,7,8,0.5);
+}
+.fiche-wrap {
+  max-width: 900px; margin: 0 auto;
+  background: var(--parchemin);
+  color: var(--noir);
+  padding: 60px 80px;
+  position: relative;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.5);
+}
+.fiche-wrap::before, .fiche-wrap::after {
+  content: ''; position: absolute; width: 40px; height: 40px;
+  border: 2px solid var(--cardinal);
+}
+.fiche-wrap::before { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+.fiche-wrap::after { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+
+.fiche-num {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px; letter-spacing: 4px;
+  color: var(--cardinal); text-transform: uppercase;
+}
+.fiche-title {
+  font-size: 56px; font-weight: 500;
+  margin: 20px 0 40px; color: var(--noir);
+  line-height: 1.1;
+}
+.fiche-title em {
+  font-style: italic; color: var(--cardinal);
+}
+.fiche-body { font-size: 18px; line-height: 1.8; color: #2a2020; }
+.fiche-body p { margin-bottom: 20px; }
+.fiche-body p::first-letter {
+  font-size: 68px; font-weight: 600; color: var(--cardinal);
+  float: left; padding-right: 15px; line-height: 1; padding-top: 8px;
+  font-family: 'Cormorant Garamond', serif;
+}
+.fiche-body strong {
+  color: var(--cardinal); font-weight: 600;
+}
+
+/* === RECHERCHE === */
+.recherche {
+  padding: 120px 40px;
+}
+.search-bar {
+  max-width: 800px; margin: 60px auto 40px;
+  position: relative;
+}
+.search-bar input {
+  width: 100%; padding: 24px 30px;
+  background: transparent;
+  border: 1px solid var(--or);
+  color: var(--parchemin);
+  font-size: 18px;
+  font-family: 'Cormorant Garamond', serif;
+  outline: none; letter-spacing: 1px;
+  transition: all 0.4s;
+}
+.search-bar input:focus {
+  border-color: var(--cardinal-clair);
+  background: rgba(139,14,24,0.05);
+}
+.search-bar::after {
+  content: '⌘K'; position: absolute; right: 24px; top: 50%;
+  transform: translateY(-50%); color: var(--or); font-size: 12px;
+  font-family: 'Inter', sans-serif; letter-spacing: 2px;
+}
+.results {
+  max-width: 800px; margin: 0 auto;
+}
+.result-item {
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(196,163,74,0.15);
+  cursor: pointer;
+  transition: all 0.3s;
+  display: grid; grid-template-columns: 60px 1fr auto;
+  gap: 24px; align-items: center;
+}
+.result-item:hover {
+  padding-left: 12px;
+  border-bottom-color: var(--or);
+}
+.result-num {
+  font-family: 'Inter', sans-serif;
+  color: var(--or); font-size: 12px; letter-spacing: 2px;
+}
+.result-title {
+  color: var(--parchemin); font-size: 20px;
+  font-weight: 500;
+}
+.result-type {
+  color: var(--or); font-size: 11px;
+  letter-spacing: 3px; text-transform: uppercase;
+  font-family: 'Inter', sans-serif;
+}
+
+/* === FOOTER === */
+footer {
+  padding: 60px 40px; text-align: center;
+  color: var(--gris-brume); font-size: 12px;
+  font-family: 'Inter', sans-serif; letter-spacing: 3px;
+  text-transform: uppercase;
+  border-top: 1px solid rgba(196,163,74,0.2);
+}
+footer .ornement { color: var(--or); font-size: 16px; margin: 20px 0; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .timeline::before { left: 30px; }
+  .epoch { grid-template-columns: 60px 1fr; }
+  .epoch .marker { grid-column: 1; }
+  .epoch .content { grid-column: 2; text-align: left !important; }
+  .epoch .filler { display: none; }
+  .carte-container { grid-template-columns: 1fr; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Institution</div>
+  <nav>
+    <ul>
+      <li><a href="#chronologie">Chronologie</a></li>
+      <li><a href="#carte">Cartes Prophétiques</a></li>
+      <li><a href="#assistant">Assistant</a></li>
+      <li><a href="#fiches">Fiches</a></li>
+      <li><a href="#recherche">Bibliothèque</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-ornament">
+    <svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#c4a34a" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#c4a34a" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="400" cy="400" r="380" fill="none" stroke="#c4a34a" stroke-width="0.5"/>
+      <circle cx="400" cy="400" r="340" fill="none" stroke="#c4a34a" stroke-width="0.3"/>
+      <circle cx="400" cy="400" r="200" fill="none" stroke="#8b0e18" stroke-width="0.5"/>
+      <g fill="none" stroke="#c4a34a" stroke-width="0.5">
+        <line x1="400" y1="20" x2="400" y2="780"/>
+        <line x1="20" y1="400" x2="780" y2="400"/>
+        <line x1="118" y1="118" x2="682" y2="682"/>
+        <line x1="682" y1="118" x2="118" y2="682"/>
+      </g>
+      <g font-family="Cormorant Garamond" font-size="14" fill="#c4a34a" text-anchor="middle">
+        <text x="400" y="60">I</text>
+        <text x="663" y="149">II</text>
+        <text x="740" y="410">III</text>
+        <text x="663" y="663">IV</text>
+        <text x="400" y="750">V</text>
+        <text x="137" y="663">VI</text>
+        <text x="60" y="410">VII</text>
+      </g>
+    </svg>
+  </div>
+  <div class="hero-content">
+    <div class="kicker">Bibliothèque Numérique</div>
+    <h1>L'Archive des <em>Sept Royaumes</em>, de la Prophétie à l'Accomplissement</h1>
+    <p class="lede">Chronique doctrinale d'un mouvement qui lit l'Histoire à la lumière de la ligne de l'Humanité, depuis 1798 jusqu'à la Fin du Temps de Grâce.</p>
+    <div class="actions">
+      <a href="#recherche" class="btn btn-primary">Entrer dans la Bibliothèque</a>
+      <a href="#assistant" class="btn">Consulter l'Assistant</a>
+    </div>
+  </div>
+</section>
+
+<!-- CHRONOLOGIE -->
+<section class="chronologie" id="chronologie">
+  <div class="section-title">
+    <div class="kicker">Depuis 1798</div>
+    <h2>Chronologie des Royaumes</h2>
+    <div class="ornement">☩ Ligne de l'Humanité ☩</div>
+  </div>
+
+  <div class="timeline">
+    <div class="epoch">
+      <div class="content">
+        <div class="date">1798 · Labourage</div>
+        <h3>Réveil des Millérites</h3>
+        <p>Fin des 1260 ans, la papauté reçoit sa blessure mortelle. L'Écriture peut à nouveau être lue au grand jour. Début de la moisson prophétique.</p>
+      </div>
+      <div class="marker">I</div>
+      <div class="filler"></div>
+    </div>
+
+    <div class="epoch">
+      <div class="filler"></div>
+      <div class="marker">II</div>
+      <div class="content">
+        <div class="date">22 octobre 1844 · Moisson</div>
+        <h3>Le Grand Désappointement</h3>
+        <p>La date exacte de la fin des 2300 jours. Ce qui semble un échec est en réalité la révélation du sanctuaire céleste et du jugement investigatif.</p>
+      </div>
+    </div>
+
+    <div class="epoch">
+      <div class="content">
+        <div class="date">1863 · Formalisation</div>
+        <h3>Carte Prophétique</h3>
+        <p>Rédaction et publication de la carte officielle du mouvement. Structure lisible pour toute une génération.</p>
+      </div>
+      <div class="marker">III</div>
+      <div class="filler"></div>
+    </div>
+
+    <div class="epoch">
+      <div class="filler"></div>
+      <div class="marker">IV</div>
+      <div class="content">
+        <div class="date">1989 · Fondation</div>
+        <h3>Ordre International Libéral</h3>
+        <p>Chute du mur, naissance de l'OIL. Le sixième royaume prend sa forme finale, pouvoir décentralisé et gouvernance globale.</p>
+      </div>
+    </div>
+
+    <div class="epoch critique">
+      <div class="content">
+        <div class="date">2020-2024 · Transition</div>
+        <h3>Passage du 6ème au 7ème Royaume</h3>
+        <p>Trump n°1 clôt le sixième royaume. Biden ouvre le septième, bon à son commencement comme tout royaume à sa naissance.</p>
+      </div>
+      <div class="marker">V</div>
+      <div class="filler"></div>
+    </div>
+
+    <div class="epoch critique">
+      <div class="filler"></div>
+      <div class="marker">VI</div>
+      <div class="content">
+        <div class="date">18 juillet 2024 · Loi du Dimanche</div>
+        <h3>Union Culture-État</h3>
+        <p>À la Convention Nationale Républicaine, le trône du septième commence à convoiter la Femme mauvaise. Fornication annoncée. Trump n°2 s'apprête à prendre possession du trône.</p>
+      </div>
+    </div>
+
+    <div class="epoch critique">
+      <div class="content">
+        <div class="date">3 janvier 2026 · FTG</div>
+        <h3>Fin du Temps de Grâce pour l'Humanité</h3>
+        <p>Marqueur prophétique de la clôture pour la ligne de l'Humanité. Le temps se resserre, la sanctuaire investigateur bascule.</p>
+      </div>
+      <div class="marker">VII</div>
+      <div class="filler"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CARTE PROPHETIQUE -->
+<section class="carte-prophetique" id="carte">
+  <div class="section-title">
+    <div class="kicker">Structure des Sept Royaumes</div>
+    <h2>La Carte Prophétique</h2>
+    <div class="ornement">☩ Apocalypse 17 ☩</div>
+  </div>
+
+  <div class="carte-container">
+    <div class="carte-visual">
+      <svg viewBox="0 0 400 400">
+        <circle cx="200" cy="200" r="180" fill="none" stroke="#c4a34a" stroke-width="0.5"/>
+        <circle cx="200" cy="200" r="140" fill="none" stroke="#c4a34a" stroke-width="0.3" stroke-dasharray="3,3"/>
+
+        <g class="royaume-node" data-r="Babylone">
+          <circle cx="200" cy="50" r="24" fill="rgba(10,7,8,0.9)" stroke="#c4a34a" stroke-width="1"/>
+          <text x="200" y="55">Babylone</text>
+        </g>
+        <g class="royaume-node" data-r="MedoPerse">
+          <circle cx="330" cy="130" r="24" fill="rgba(10,7,8,0.9)" stroke="#c4a34a" stroke-width="1"/>
+          <text x="330" y="135">Médo-Perse</text>
+        </g>
+        <g class="royaume-node" data-r="Grece">
+          <circle cx="350" cy="270" r="24" fill="rgba(10,7,8,0.9)" stroke="#c4a34a" stroke-width="1"/>
+          <text x="350" y="275">Grèce</text>
+        </g>
+        <g class="royaume-node" data-r="Rome">
+          <circle cx="250" cy="360" r="24" fill="rgba(10,7,8,0.9)" stroke="#c4a34a" stroke-width="1"/>
+          <text x="250" y="365">Rome</text>
+        </g>
+        <g class="royaume-node" data-r="Papaute">
+          <circle cx="130" cy="360" r="24" fill="rgba(10,7,8,0.9)" stroke="#c4a34a" stroke-width="1"/>
+          <text x="130" y="365">Papauté</text>
+        </g>
+        <g class="royaume-node" data-r="Sixieme">
+          <circle cx="50" cy="270" r="24" fill="rgba(10,7,8,0.9)" stroke="#c4a34a" stroke-width="1"/>
+          <text x="50" y="275">6ème</text>
+        </g>
+        <g class="royaume-node" data-r="Septieme">
+          <circle cx="70" cy="130" r="28" fill="#8b0e18" stroke="#b8171f" stroke-width="2"/>
+          <text x="70" y="135" fill="#f0e6d0">7ème</text>
+        </g>
+
+        <text x="200" y="205" text-anchor="middle" font-family="Cormorant Garamond" font-size="12" fill="#c4a34a" font-style="italic">Apocalypse 17</text>
+        <text x="200" y="222" text-anchor="middle" font-family="Cormorant Garamond" font-size="10" fill="#c4a34a" opacity="0.7">La Femme et la Bête</text>
+      </svg>
+    </div>
+
+    <div class="carte-text">
+      <div class="kicker">Lecture doctrinale</div>
+      <h2>Sept têtes, sept rois</h2>
+      <p>Cinq sont tombés, l'un existe, l'autre n'est pas encore venu. Voilà la clé de la structure. La bête que Jean contemple porte l'histoire complète de l'opposition au dessein de Dieu.</p>
+      <p>Le <em>septième royaume</em> est celui qui régit notre temps. Il commence bon, comme tout royaume à son commencement, avant de dériver et de devenir la bête écarlate.</p>
+      <p>Cliquez sur chaque tête pour ouvrir sa fiche.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ASSISTANT -->
+<section class="assistant" id="assistant">
+  <div class="section-title">
+    <div class="kicker">Consultation doctrinale</div>
+    <h2>Interroger l'Institution</h2>
+    <div class="ornement">☩ Réponse fondée sur la Bibliothèque ☩</div>
+  </div>
+
+  <div class="assistant-wrap">
+    <div class="assistant-question">Qui est Biden dans le septième royaume et quel est le rôle de Trump n°2 ?</div>
+    <div class="assistant-answer">
+      Trump n°1 (2016-2020) est le dernier président du sixième royaume. Biden (2021) est le premier président du septième royaume, dans sa phase initiale bonne, comme tout royaume à sa naissance. Le 18 juillet 2024, à la Convention Nationale Républicaine, la Loi du Dimanche est marquée : le trône du septième commence à convoiter la Femme mauvaise. Trump n°2, qui prend possession du trône le 20 janvier 2025, incarne cette Femme mauvaise qui commet fornication avec le trône. Le septième royaume passe alors de sa phase bonne à sa phase de bête, tel qu'Apocalypse 17 le décrit.
+    </div>
+    <div class="assistant-sources">
+      <span class="source-tag">Fiche 15 · Le Septième Royaume</span>
+      <span class="source-tag">Fiche 16 · OIL vs MAGA</span>
+      <span class="source-tag">Fiche 17 · FTG Humanité</span>
+    </div>
+  </div>
+</section>
+
+<!-- FICHE PREVIEW -->
+<section class="fiche-preview" id="fiches">
+  <div class="section-title">
+    <div class="kicker">Fiches doctrinales</div>
+    <h2>Sources citables</h2>
+    <div class="ornement">☩ Autorité doctrinale ☩</div>
+  </div>
+
+  <div class="fiche-wrap">
+    <div class="fiche-num">Fiche 15 · Édition 2026</div>
+    <h1 class="fiche-title">Le <em>Septième</em> Royaume</h1>
+    <div class="fiche-body">
+      <p>Trump n°1 (2016-2020) est le dernier président du <strong>sixième royaume</strong>. Biden ouvre le septième en 2021, bon à son commencement comme tout royaume à sa naissance. Le sixième était caractérisé par un pouvoir décentralisé et par la mission de porter l'Ordre International Libéral après 1989.</p>
+      <p>Le passage se lit dans les dates. <strong>18 juillet 2024</strong> : à la Convention Nationale Républicaine, la Loi du Dimanche est marquée. C'est une union Culture-État, non Église-État comme la compréhension antérieure le pensait. Le trône du septième commence à convoiter la Femme mauvaise, la fornication est annoncée.</p>
+      <p><strong>20 janvier 2025</strong> : la fornication est consommée. Trump n°2 prend possession du trône. Il incarne la Femme mauvaise qui commet fornication avec le trône. MAGA, à travers le Projet 2025, est le péché du septième royaume et l'instrument du rejet officiel de l'OIL.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RECHERCHE -->
+<section class="recherche" id="recherche">
+  <div class="section-title">
+    <div class="kicker">Explorer la bibliothèque</div>
+    <h2>Rechercher</h2>
+    <div class="ornement">☩ 1 018 études ☩</div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" placeholder="Loi du Dimanche, Trump, 7ème royaume, sanctification...">
+  </div>
+
+  <div class="results">
+    <div class="result-item">
+      <div class="result-num">01</div>
+      <div class="result-title">Fiche 15 — Le Septième Royaume</div>
+      <div class="result-type">Fiche</div>
+    </div>
+    <div class="result-item">
+      <div class="result-num">02</div>
+      <div class="result-title">Le Développement Du 7ème Royaume — 2ème Partie</div>
+      <div class="result-type">Étude</div>
+    </div>
+    <div class="result-item">
+      <div class="result-num">03</div>
+      <div class="result-title">Fiche 16 — OIL vs MAGA</div>
+      <div class="result-type">Fiche</div>
+    </div>
+    <div class="result-item">
+      <div class="result-num">04</div>
+      <div class="result-title">Trump Est La Femme — 2ème Partie</div>
+      <div class="result-type">Étude</div>
+    </div>
+    <div class="result-item">
+      <div class="result-num">05</div>
+      <div class="result-title">Fiche 17 — Fin du Temps de Grâce pour l'Humanité</div>
+      <div class="result-type">Fiche</div>
+    </div>
+    <div class="result-item">
+      <div class="result-num">06</div>
+      <div class="result-title">Le Roi Du Nord Accède Au Pouvoir Mais Est Trahi</div>
+      <div class="result-type">Étude</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="ornement">☩ ☩ ☩</div>
+  Bibliothèque Numérique · Institution
+</footer>
+
+<script>
+// Scroll-driven animation pour la timeline
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll('.epoch').forEach(el => observer.observe(el));
+
+// Interaction cliquable sur les nodes prophétiques
+document.querySelectorAll('.royaume-node').forEach(node => {
+  node.addEventListener('click', () => {
+    const r = node.dataset.r;
+    alert('Ouverture de la fiche : ' + r + '\n\n(navigation à brancher sur la vraie fiche Omeka)');
+  });
+});
+
+// Header transparent qui devient opaque au scroll
+window.addEventListener('scroll', () => {
+  const header = document.querySelector('header');
+  header.style.background = window.scrollY > 50
+    ? 'rgba(3,1,2,0.98)'
+    : 'linear-gradient(to bottom, rgba(3,1,2,0.95) 0%, rgba(3,1,2,0) 100%)';
+});
+</script>
+
+</body>
+</html>

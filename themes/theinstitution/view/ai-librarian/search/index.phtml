@@ -1,0 +1,69 @@
+<?php
+/**
+ * Assistant IA — page d'accueil de la recherche
+ *
+ * Override par le thème « The Institution ». Reprend le composer du hero
+ * mais en pleine page, avec quelques suggestions ciblées.
+ */
+$this->headTitle($this->translate('Assistant IA'));
+?>
+
+<section class="hero" style="padding: 96px 0 24px;">
+    <div class="container-hero">
+        <div class="badge-pill">
+            <span class="dot" aria-hidden="true"></span>
+            <span data-i18n data-i18n-fr="Recherche RAG hybride" data-i18n-en="Hybrid RAG search">
+                Recherche RAG hybride
+            </span>
+            <kbd>⌘K</kbd>
+        </div>
+        <h1>
+            <span data-i18n data-i18n-fr="Interrogez" data-i18n-en="Question">Interrogez</span><br>
+            <span class="grad" data-i18n data-i18n-fr="la bibliothèque." data-i18n-en="the library.">la bibliothèque.</span>
+        </h1>
+        <p class="lead" data-i18n
+           data-i18n-fr="Réponses synthétisées à partir des enseignements du mouvement, avec citations vérifiables."
+           data-i18n-en="Synthesized answers from the movement's teachings, with verifiable citations.">
+            Réponses synthétisées à partir des enseignements du mouvement, avec citations vérifiables.
+        </p>
+
+        <form class="composer-wrap" method="get" action="<?= $this->url('ai-librarian/ask') ?>">
+            <div class="composer">
+                <div class="row">
+                    <textarea name="q" rows="1" autofocus
+                              data-i18n-placeholder
+                              data-i18n-placeholder-fr="Posez votre question..."
+                              data-i18n-placeholder-en="Ask your question..."
+                              placeholder="Posez votre question..."
+                              aria-label="<?= $this->translate('Question') ?>"></textarea>
+                    <button type="submit" class="btn-primary">
+                        <span data-i18n data-i18n-fr="Interroger" data-i18n-en="Ask">Interroger</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M13 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div class="suggestions">
+            <button type="button" class="chip"
+                    data-suggest="Qui est le premier président du septième royaume ?">
+                Premier président du 7e royaume ?
+            </button>
+            <button type="button" class="chip"
+                    data-suggest="Que se passe-t-il à la Loi du Dimanche ?">
+                Que se passe-t-il à la Loi du Dimanche ?
+            </button>
+            <button type="button" class="chip"
+                    data-suggest="Quelles sont les étapes de la Ligne de l'Humanité ?">
+                Étapes de la Ligne de l'Humanité
+            </button>
+            <button type="button" class="chip"
+                    data-suggest="Comment le mouvement identifie-t-il les rois de la prophétie ?">
+                Identifier les rois prophétiques
+            </button>
+        </div>
+    </div>
+</section>

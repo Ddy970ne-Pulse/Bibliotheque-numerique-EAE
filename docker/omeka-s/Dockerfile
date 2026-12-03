@@ -1,6 +1,10 @@
 FROM php:8.2-apache
 
-# Dépendances système + extensions PHP requises par Omeka S
+# Dépendances système + extensions PHP requises par Omeka S.
+#   imagemagick + ghostscript + poppler-utils : nécessaires à la génération de
+#   thumbnails côté serveur. Sans imagemagick, Omeka lève
+#   InvalidThumbnailerException dès qu'on attache n'importe quel média
+#   (même un DOCX qui ne produira pas de thumbnail), et l'API retourne HTTP 500.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libzip-dev \
         libpng-dev \
@@ -10,6 +14,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libxml2-dev \
         libonig-dev \
         libpq-dev \
+        imagemagick \
+        ghostscript \
+        poppler-utils \
         unzip \
         wget \
         ca-certificates \

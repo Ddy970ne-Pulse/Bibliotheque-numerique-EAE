@@ -1,0 +1,128 @@
+<?php
+/**
+ * Layout principal — The Institution
+ *
+ * Header sticky glassmorphism + nav + toggle langue + toggle thème.
+ * Footer minimaliste. Le contenu est injecté via <?= $this->content ?>.
+ */
+$site = $this->currentSite();
+$siteTitle = $site ? $site->title() : 'The Institution';
+$navigation = $site ? $site->publicNav() : null;
+$this->htmlElement('body')->appendAttribute('class', 'institution');
+
+$this->headMeta()->appendHttpEquiv('X-UA-Compatible', 'IE=edge');
+$this->headMeta()->appendName('viewport', 'width=device-width, initial-scale=1');
+
+$this->headLink()->prependStylesheet('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+$this->headLink()->appendStylesheet($this->assetUrl('css/style.css'));
+$this->headScript()->appendFile($this->assetUrl('js/theme.js'), 'text/javascript', ['defer' => true]);
+?>
+<?= $this->doctype() ?>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <?= $this->headMeta() ?>
+    <title><?= $this->escapeHtml($this->headTitle()->renderTitle() ?: $siteTitle) ?></title>
+    <?= $this->headLink() ?>
+    <?= $this->headStyle() ?>
+    <?= $this->headScript() ?>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container row">
+        <a href="<?= $site ? $site->siteUrl() : $this->url('top') ?>" class="brand" aria-label="The Institution">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 4 L18 4 L18 6 L15 6 L15 18 L18 18 L18 20 L6 20 L6 18 L9 18 L9 6 L6 6 Z"
+                          fill="currentColor" />
+                </svg>
+            </span>
+            <span class="brand-name">
+                The Institution
+                <span class="tag" data-i18n data-i18n-fr="Base doctrinale" data-i18n-en="Doctrinal base">Base doctrinale</span>
+            </span>
+        </a>
+
+        <nav class="top-nav" aria-label="<?= $this->translate('Navigation principale') ?>">
+            <?php if ($site): ?>
+                <a href="<?= $site->siteUrl() ?>" data-i18n data-i18n-fr="Accueil" data-i18n-en="Home"><?= $this->translate('Accueil') ?></a>
+                <a href="<?= $site->siteUrl($site->slug()) ?>/item"
+                   data-i18n data-i18n-fr="Bibliothèque" data-i18n-en="Library"><?= $this->translate('Bibliothèque') ?></a>
+                <a href="<?= $this->url('ai-librarian') ?>"
+                   data-i18n data-i18n-fr="Assistant IA" data-i18n-en="AI Assistant"><?= $this->translate('Assistant IA') ?></a>
+                <a href="<?= $site->siteUrl($site->slug()) ?>/page/a-propos"
+                   data-i18n data-i18n-fr="À propos" data-i18n-en="About"><?= $this->translate('À propos') ?></a>
+            <?php endif; ?>
+        </nav>
+
+        <div class="header-tools">
+            <div class="seg" data-lang-switch role="group" aria-label="<?= $this->translate('Langue') ?>">
+                <button type="button" data-lang="fr" class="active">FR</button>
+                <button type="button" data-lang="en">EN</button>
+            </div>
+            <button type="button" class="icon-btn" data-theme-toggle
+                    title="<?= $this->translate('Basculer thème sombre / clair') ?>"
+                    aria-label="<?= $this->translate('Basculer thème') ?>">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main id="content" role="main">
+    <?= $this->content ?>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="foot-grid">
+            <div>
+                <div class="brand" style="margin-bottom: 16px;">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 4 L18 4 L18 6 L15 6 L15 18 L18 18 L18 20 L6 20 L6 18 L9 18 L9 6 L6 6 Z"
+                                  fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="brand-name">The Institution</span>
+                </div>
+                <p style="color: var(--text-3); font-size: 13px; max-width: 320px; margin: 0;"
+                   data-i18n data-i18n-fr="Base de connaissance doctrinale privée. Fait par et pour un usage personnel."
+                   data-i18n-en="Private doctrinal knowledge base. Made by and for personal use.">
+                    Base de connaissance doctrinale privée. Fait par et pour un usage personnel.
+                </p>
+            </div>
+            <div>
+                <h5 data-i18n data-i18n-fr="Explorer" data-i18n-en="Explore">Explorer</h5>
+                <?php if ($site): ?>
+                    <a href="<?= $site->siteUrl($site->slug()) ?>/item"
+                       data-i18n data-i18n-fr="Bibliothèque" data-i18n-en="Library">Bibliothèque</a>
+                    <a href="<?= $this->url('ai-librarian') ?>"
+                       data-i18n data-i18n-fr="Assistant IA" data-i18n-en="AI Assistant">Assistant IA</a>
+                <?php endif; ?>
+            </div>
+            <div>
+                <h5 data-i18n data-i18n-fr="Ressources" data-i18n-en="Resources">Ressources</h5>
+                <a href="#" data-i18n data-i18n-fr="Méthodologie" data-i18n-en="Methodology">Méthodologie</a>
+                <a href="#" data-i18n data-i18n-fr="À propos" data-i18n-en="About">À propos</a>
+            </div>
+            <div>
+                <h5 data-i18n data-i18n-fr="Système" data-i18n-en="System">Système</h5>
+                <span style="color: var(--text-3); font-family: var(--font-mono); font-size: 11px; display: block; padding: 5px 0;">
+                    Omeka S 4.1 · AiLibrarian
+                </span>
+            </div>
+        </div>
+        <div class="foot-bottom">
+            <span>© <?= date('Y') ?> The Institution</span>
+            <span>v1.0.0</span>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

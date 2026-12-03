@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Constellation Vivante</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --papier: #f7f9fc;
+  --papier-froid: #eef1f6;
+  --grille: #e2e6ed;
+  --encre: #0a0f1a;
+  --encre-douce: #2a3040;
+  --gris-brume: #7a8395;
+  --cardinal: #8b0e18;
+  --cardinal-glow: rgba(139,14,24,0.4);
+  --lien: rgba(42,48,64,0.15);
+  --lien-actif: rgba(139,14,24,0.6);
+  --highlight: #f0c968;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+/* V2.0.9 : autoriser la selection/copie sur les blocs de texte doctrinal */
+p, li, blockquote, h1, h2, h3, h4, pre, code,
+.detail-panel, .detail-panel *, .result-body, .result-body *,
+.answer, .answer *, .consolidated, .consolidated *,
+[data-selectable], [data-selectable] * { user-select: text !important; cursor: text; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--papier);
+  color: var(--encre);
+  font-family: 'Fraunces', Georgia, serif;
+  cursor: none;
+}
+/* Curseur natif dans les inputs et zones texte */
+.invocation input, .oracle, .panel .panel-body,
+.invocation-inner:focus-within { cursor: auto !important; }
+.invocation input { cursor: text !important; }
+/* Curseur pointer sur les boutons */
+.pill, .close, .panel-related-label, .invocation-hint { cursor: pointer !important; }
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 1;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(26,35,64,0.02) 0%, transparent 60%),
+    radial-gradient(circle at 70% 80%, rgba(139,14,24,0.015) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Grille très légère de fond */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(var(--grille) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grille) 1px, transparent 1px);
+  background-size: 80px 80px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+canvas {
+  position: fixed; top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  z-index: 2;
+  cursor: none;
+}
+
+/* === Curseur custom (esprit constellation, toujours visible) === */
+.cursor-wrap {
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-100px, -100px);  /* hors écran au départ, arrivera au 1er mousemove */
+  will-change: transform;
+  transition: opacity 0.3s;
+}
+.cursor-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 28px; height: 28px;
+  border: 1.5px solid var(--encre);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(247, 249, 252, 0.65);
+  backdrop-filter: blur(4px);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.6),
+    0 2px 12px rgba(0,0,0,0.08);
+  transition: width 0.25s cubic-bezier(0.2, 0.8, 0.4, 1),
+              height 0.25s cubic-bezier(0.2, 0.8, 0.4, 1),
+              background 0.25s,
+              border-color 0.25s;
+}
+.cursor-dot {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 4px; height: 4px;
+  background: var(--encre);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.2s;
+}
+/* Sur un point : le curseur grandit et se teinte cardinal */
+.cursor-wrap.active .cursor-ring {
+  width: 48px; height: 48px;
+  background: rgba(139, 14, 24, 0.10);
+  border-color: var(--cardinal);
+  border-width: 1.5px;
+}
+.cursor-wrap.active .cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--cardinal);
+}
+/* Sur un bouton / pill : petit trait horizontal */
+.cursor-wrap.pointer .cursor-ring {
+  width: 18px; height: 18px;
+  border-color: var(--encre);
+  background: var(--encre);
+}
+.cursor-wrap.pointer .cursor-dot {
+  width: 0; height: 0;
+}
+/* Sur texte / input : le curseur custom disparaît, laisse la place au curseur natif (barre I système) */
+.cursor-wrap.text .cursor-ring,
+.cursor-wrap.text .cursor-dot,
+.cursor-wrap.text .cursor-halo {
+  opacity: 0;
+}
+/* Repère de « préciseur » : anneau externe très fin qui pulse doucement */
+.cursor-halo {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 40px; height: 40px;
+  border: 1px solid var(--encre);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.15;
+  animation: haloBreath 3s ease-in-out infinite;
+  transition: opacity 0.3s, border-color 0.3s;
+}
+.cursor-wrap.active .cursor-halo {
+  opacity: 0.4;
+  border-color: var(--cardinal);
+  animation: haloBreath 1.5s ease-in-out infinite;
+}
+.cursor-wrap.pointer .cursor-halo,
+.cursor-wrap.text .cursor-halo { opacity: 0; }
+@keyframes haloBreath {
+  0%, 100% { width: 40px; height: 40px; opacity: 0.15; }
+  50% { width: 52px; height: 52px; opacity: 0.05; }
+}
+
+/* UI flottante minimale */
+.brand {
+  position: fixed; top: 32px; left: 40px; z-index: 100;
+  font-family: 'Fraunces', serif;
+  font-size: 22px; font-weight: 500;
+  letter-spacing: -0.5px;
+  color: var(--encre);
+  display: flex; align-items: center; gap: 12px;
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeIn 2s ease 1s forwards;
+}
+.brand .mark {
+  width: 10px; height: 10px;
+  background: var(--cardinal);
+  border-radius: 50%;
+  animation: pulse 3s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 var(--cardinal-glow); }
+  50% { transform: scale(1.3); opacity: 0.7; box-shadow: 0 0 20px 4px var(--cardinal-glow); }
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+.stats {
+  position: fixed; top: 32px; right: 40px; z-index: 100;
+  display: flex; gap: 30px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 1px;
+  color: var(--gris-brume); text-transform: uppercase;
+  opacity: 0;
+  animation: fadeIn 2s ease 1.4s forwards;
+}
+.stats .stat { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.stats .stat b { color: var(--encre); font-family: 'Fraunces', serif; font-size: 18px; font-weight: 500; }
+
+/* Barre d'invocation */
+.invocation {
+  position: fixed;
+  bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  width: min(600px, 80vw);
+  opacity: 0;
+  animation: fadeIn 2s ease 1.8s forwards;
+}
+.invocation-inner {
+  position: relative;
+  background: rgba(247,249,252,0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--grille);
+  border-radius: 100px;
+  padding: 4px;
+  display: flex; align-items: center;
+  transition: all 0.4s cubic-bezier(0.2, 0.8, 0.4, 1);
+}
+.invocation-inner:focus-within {
+  border-color: var(--encre);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+  transform: translateY(-4px);
+}
+.invocation-hint {
+  padding: 12px 22px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 2px;
+  color: var(--gris-brume); text-transform: uppercase;
+  border-right: 1px solid var(--grille);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.invocation input {
+  flex: 1;
+  background: transparent; border: none; outline: none;
+  padding: 16px 22px;
+  font-family: 'Fraunces', serif;
+  font-size: 18px; font-style: italic;
+  color: var(--encre);
+  pointer-events: auto;
+}
+.invocation input::placeholder {
+  color: var(--gris-brume); font-style: italic;
+}
+.invocation-badge {
+  padding: 4px 12px; margin-right: 4px;
+  border: 1px solid var(--grille);
+  border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 2px;
+  color: var(--gris-brume);
+}
+
+/* Panneau détail flottant */
+.panel {
+  position: fixed;
+  top: 50%; right: 40px;
+  transform: translate(120%, -50%);
+  width: min(480px, 40vw);
+  max-height: 80vh; overflow-y: auto;
+  background: var(--papier);
+  border: 1px solid var(--grille);
+  border-radius: 4px;
+  padding: 40px 40px 40px;
+  z-index: 90;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.4, 1);
+  box-shadow: 0 40px 100px rgba(0,0,0,0.1);
+}
+.panel.open { transform: translate(0, -50%); }
+.panel .close {
+  position: absolute; top: 20px; right: 20px;
+  width: 32px; height: 32px;
+  border: 1px solid var(--grille);
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+  color: var(--encre);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+}
+.panel .close:hover { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+
+.panel-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 3px;
+  color: var(--cardinal); text-transform: uppercase;
+  margin-bottom: 15px;
+}
+.panel h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 36px; font-weight: 500; line-height: 1.1;
+  letter-spacing: -1px;
+  margin-bottom: 24px;
+  color: var(--encre);
+}
+.panel h2 em { font-style: italic; color: var(--cardinal); }
+.panel .meta {
+  display: flex; gap: 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--grille);
+  border-bottom: 1px solid var(--grille);
+  margin-bottom: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 1px;
+  color: var(--gris-brume); text-transform: uppercase;
+}
+.panel .meta b { color: var(--encre); font-family: 'Fraunces', serif; }
+.panel-body {
+  font-family: 'Fraunces', serif;
+  font-size: 16px; line-height: 1.8;
+  color: var(--encre-douce);
+}
+.panel-body p { margin-bottom: 18px; }
+.panel-body strong { color: var(--encre); font-weight: 600; }
+.panel-body em { color: var(--cardinal); font-style: italic; }
+.panel-related {
+  margin-top: 32px; padding-top: 24px;
+  border-top: 1px solid var(--grille);
+}
+.panel-related-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 3px;
+  color: var(--gris-brume); text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.pill-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill {
+  padding: 6px 14px;
+  background: var(--papier-froid);
+  border: 1px solid var(--grille);
+  color: var(--encre);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.5px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.pill:hover {
+  background: var(--encre); color: var(--papier); border-color: var(--encre);
+  transform: translateY(-1px);
+}
+.pill.cardinal { background: var(--cardinal); border-color: var(--cardinal); color: var(--papier); }
+.pill.cardinal:hover { background: var(--encre-douce); border-color: var(--encre-douce); }
+
+/* Réponse assistant en overlay */
+.oracle {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0.95);
+  width: min(700px, 90vw);
+  max-height: 80vh; overflow-y: auto;
+  background: rgba(247,249,252,0.98);
+  backdrop-filter: blur(30px);
+  border: 1px solid var(--grille);
+  border-radius: 4px;
+  padding: 60px 60px;
+  z-index: 95;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.7s cubic-bezier(0.2, 0.8, 0.4, 1);
+  box-shadow: 0 40px 120px rgba(0,0,0,0.15);
+}
+.oracle.open {
+  opacity: 1; pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+.oracle-question {
+  font-family: 'Fraunces', serif;
+  font-size: 22px; font-style: italic;
+  color: var(--gris-brume);
+  padding-bottom: 24px; margin-bottom: 24px;
+  border-bottom: 1px solid var(--grille);
+}
+.oracle-question::before { content: '« '; color: var(--cardinal); font-style: normal; }
+.oracle-question::after { content: ' »'; color: var(--cardinal); font-style: normal; }
+.oracle-body {
+  font-family: 'Fraunces', serif;
+  font-size: 17px; line-height: 1.75;
+  color: var(--encre);
+}
+.oracle-body .block {
+  margin-bottom: 28px;
+  opacity: 0; transform: translateY(15px);
+  animation: reveal 0.8s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+}
+.oracle-body .block:nth-child(1) { animation-delay: 0.15s; }
+.oracle-body .block:nth-child(2) { animation-delay: 0.35s; }
+.oracle-body .block:nth-child(3) { animation-delay: 0.55s; }
+.oracle-body .block:nth-child(4) { animation-delay: 0.75s; }
+@keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+.oracle-body .block-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 3px;
+  color: var(--cardinal); text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+.oracle-body .block-label::before {
+  content: ''; width: 20px; height: 1px; background: var(--cardinal);
+}
+.oracle-body p { margin-bottom: 12px; }
+.oracle-body strong {
+  background: linear-gradient(120deg, transparent, rgba(139,14,24,0.12), transparent);
+  padding: 2px 4px; color: var(--encre); font-weight: 600;
+}
+.oracle-body ul {
+  list-style: none; padding: 0; margin: 0;
+}
+.oracle-body li {
+  padding: 8px 0 8px 24px;
+  position: relative;
+  font-size: 15px; line-height: 1.6;
+  border-bottom: 1px dotted var(--grille);
+}
+.oracle-body li:last-child { border-bottom: none; }
+.oracle-body li::before {
+  content: '';
+  position: absolute; left: 8px; top: 17px;
+  width: 6px; height: 6px;
+  background: var(--cardinal);
+  border-radius: 50%;
+}
+.oracle-body li.bible::before { background: var(--encre); border-radius: 0; transform: rotate(45deg); }
+.oracle-body li.methodo::before { background: transparent; border: 1px solid var(--encre-douce); border-radius: 0; }
+.oracle-body li em { color: var(--cardinal); font-style: italic; font-weight: 500; }
+.oracle-body .verset {
+  padding: 12px 18px; margin: 6px 0;
+  background: var(--papier-froid);
+  border-left: 2px solid var(--encre);
+  font-family: 'Fraunces', serif;
+  font-style: italic; font-size: 15px;
+  color: var(--encre-douce);
+}
+.oracle-body .verset .ref {
+  display: block;
+  font-style: normal;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 2px;
+  color: var(--gris-brume); text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.oracle-sources {
+  margin-top: 32px; padding-top: 24px;
+  border-top: 1px solid var(--grille);
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.oracle .close {
+  position: absolute; top: 20px; right: 20px;
+  width: 36px; height: 36px;
+  border: 1px solid var(--grille);
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--encre);
+}
+.oracle .close:hover { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+
+/* === V1.8 : fil de conversation === */
+.conv-turn {
+  padding: 0 0 24px;
+  transition: opacity 0.6s, filter 0.6s;
+}
+.conv-turn.turn-past {
+  opacity: 0.45;
+  filter: saturate(0.6);
+}
+.conv-turn.turn-past:hover {
+  opacity: 0.75;
+  filter: saturate(1);
+}
+.conv-turn.turn-current {
+  opacity: 1;
+}
+.conv-followup-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 3px;
+  color: var(--cardinal); text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 10px;
+}
+.conv-followup-label::before {
+  content: '↳'; color: var(--cardinal); font-family: 'Fraunces', serif; font-size: 14px;
+}
+.conv-question {
+  font-family: 'Fraunces', serif;
+  font-size: 20px; font-style: italic;
+  color: var(--encre);
+  padding: 16px 22px;
+  background: var(--papier-froid);
+  border-left: 3px solid var(--cardinal);
+  margin-bottom: 20px;
+  border-radius: 0 4px 4px 0;
+}
+.conv-separator {
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--grille) 20%, var(--grille) 80%, transparent);
+  margin: 32px 0;
+}
+.conv-sources {
+  margin-top: 24px; padding-top: 20px;
+  border-top: 1px dashed var(--grille);
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.conv-sources-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 3px;
+  color: var(--gris-brume); text-transform: uppercase;
+  margin-right: 4px;
+}
+.conv-nb {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 2px;
+  color: var(--gris-brume); text-transform: uppercase;
+}
+.conv-reset {
+  margin-left: auto;
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid var(--cardinal);
+  color: var(--cardinal);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 1.5px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.conv-reset:hover {
+  background: var(--cardinal); color: var(--papier);
+}
+
+/* Indicateur de zoom */
+.zoom-indicator {
+  position: fixed;
+  bottom: 40px; left: 40px;
+  z-index: 100;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 2px;
+  color: var(--gris-brume);
+  text-transform: uppercase;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.tooltip {
+  position: fixed;
+  padding: 6px 12px;
+  background: var(--encre);
+  color: var(--papier);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.5px;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0;
+  transform: translate(15px, -50%);
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.tooltip.show { opacity: 1; }
+
+/* Signal invocation */
+.invocation-signal {
+  position: fixed;
+  bottom: 100px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 3px;
+  color: var(--cardinal); text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.invocation-signal.show { opacity: 1; animation: signalPulse 1.5s ease-in-out infinite; }
+@keyframes signalPulse { 50% { opacity: 0.4; } }
+
+@media (max-width: 700px) {
+  .brand, .stats { font-size: 14px; }
+  .stats { gap: 15px; }
+  .panel { right: 20px; left: 20px; width: auto; }
+  .oracle { padding: 40px 30px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor-wrap" id="cursorWrap">
+  <div class="cursor-halo"></div>
+  <div class="cursor-ring"></div>
+  <div class="cursor-dot"></div>
+</div>
+
+<canvas id="stage"></canvas>
+
+<div class="brand">
+  <div class="mark"></div>
+  Institution
+</div>
+
+<div class="stats">
+  <div class="stat"><b>303</b>concepts</div>
+  <div class="stat"><b>399</b>affirmations</div>
+  <div class="stat"><b>1 018</b>études</div>
+</div>
+
+<div class="invocation-signal" id="invocSignal">Tape / pour invoquer une question</div>
+
+<div class="invocation">
+  <div class="invocation-inner">
+    <div class="invocation-hint" title="Raccourci /">
+      <span class="invocation-badge">/</span>
+    </div>
+    <input type="text" placeholder="Interroge la constellation..." id="invocationInput">
+  </div>
+</div>
+
+<div class="zoom-indicator" id="zoomIndicator">Molette pour zoomer · Glisse pour déplacer</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<!-- Panneau détail -->
+<div class="panel" id="panel">
+  <button class="close" onclick="closePanel()">×</button>
+  <div class="panel-kicker" id="panelKicker">Fiche doctrinale</div>
+  <h2 id="panelTitle"></h2>
+  <div class="meta" id="panelMeta"></div>
+  <div class="panel-body" id="panelBody"></div>
+  <div class="panel-related">
+    <div class="panel-related-label">Concepts liés</div>
+    <div class="pill-list" id="panelPills"></div>
+  </div>
+</div>
+
+<!-- Oracle (fil de conversation V1.8) -->
+<div class="oracle" id="oracle">
+  <button class="close" onclick="closeOracle()">×</button>
+  <!-- V1.8 : sources = header du fil (compteur + bouton "Nouveau fil"), body = turns empilés -->
+  <div class="oracle-sources" id="oracleSources" style="border-bottom:1px solid var(--grille);padding-bottom:16px;margin-bottom:24px;border-top:none;margin-top:0;padding-top:0;"></div>
+  <div class="oracle-body" id="oracleBody"></div>
+  <!-- oracleQuestion legacy conservé pour compat mais caché -->
+  <div class="oracle-question" id="oracleQuestion" style="display:none;"></div>
+</div>
+
+<script>
+// ============================================================================
+// DONNÉES DU CORPUS (échantillon représentatif du vrai corpus doctrinal)
+// ============================================================================
+const CLUSTERS = {
+  royaume6: { label: '6ème Royaume', color: '#4a5060', cx: 0.28, cy: 0.35 },
+  royaume7: { label: '7ème Royaume', color: '#8b0e18', cx: 0.62, cy: 0.45 },
+  ligneHum: { label: "Ligne de l'Humanité", color: '#1a2340', cx: 0.35, cy: 0.72 },
+  ligneEden: { label: "Ligne d'Éden", color: '#2a6b3d', cx: 0.75, cy: 0.75 },
+  millerite: { label: 'Ligne Millérite', color: '#5a3a80', cx: 0.15, cy: 0.55 },
+  apocalypse: { label: 'Apocalypse 17', color: '#7a4020', cx: 0.85, cy: 0.28 },
+  loiDim: { label: 'Loi du Dimanche', color: '#b8171f', cx: 0.55, cy: 0.15 },
+};
+
+const NODES = [
+  // FICHES DOCTRINALES (grandes, cardinal)
+  { id: 'f15', title: 'Fiche 15 — Le Septième Royaume', type: 'fiche', cluster: 'royaume7', importance: 8,
+    definition: "Le septième royaume ouvre en 2021 sous Biden, bon à sa naissance comme tout royaume, avant de dériver à la Loi du Dimanche du 18/07/2024, puis d'être occupé par Trump n°2 (Femme mauvaise) le 20/01/2025.",
+    statement: "Trump n°1 (2016-2020) clôt le sixième royaume. Biden (2021) ouvre le septième dans sa phase initiale bonne. 18/07/2024 marque la Loi du Dimanche à la Convention Nationale Républicaine. 20/01/2025 : Trump n°2 prend possession du trône, incarne la Femme mauvaise.",
+    bible: ["Apocalypse 17:10-11 (les sept rois)","Daniel 7:23-25 (la petite corne)"],
+    methodo: ["Ligne-sur-ligne : chaque royaume commence bon (parallèle Babylone/Nabuchodonosor)","Dispensation : le septième succède au sixième à date fixe","Chazon (vue panoramique) : Apocalypse 17 comme grille"],
+    related: ['f16','f17','trump2','biden','ld','maga','oil','apo17'] },
+  { id: 'f16', title: 'Fiche 16 — OIL vs MAGA', type: 'fiche', cluster: 'royaume7', importance: 7,
+    definition: "MAGA est l'instrument doctrinal du rejet officiel de l'Ordre International Libéral par le septième royaume. Le Projet 2025 en est la formalisation.",
+    statement: "L'Ordre International Libéral, né en 1989 à la chute du Mur, était la mission du septième royaume. MAGA, à travers le Projet 2025, incarne son rejet officiel.",
+    bible: ["Apocalypse 17:16-17 (les dix cornes haïront la prostituée)","Daniel 11:36 (le roi fera selon sa volonté)"],
+    methodo: ["Ligne-sur-ligne : parallèle 1989/2016-2025","Chiasme : OIL/MAGA comme miroir inversé"],
+    related: ['f15','oil','maga','trump2'] },
+  { id: 'f17', title: 'Fiche 17 — FTG Humanité', type: 'fiche', cluster: 'ligneHum', importance: 8,
+    definition: "La Fin du Temps de Grâce (FTG) est le moment prophétique où la clôture du plan de rédemption est actée pour une ligne donnée. Le sanctuaire investigateur bascule vers l'exécutoire.",
+    statement: "Le 3 janvier 2026 marque la Fin du Temps de Grâce pour la ligne de l'Humanité. Le sanctuaire investigateur bascule.",
+    bible: ["Apocalypse 22:11 (que celui qui est injuste soit encore injuste)","Daniel 8:14 (2300 jours, purification du sanctuaire)","Daniel 12:11 (abomination de la désolation)","Actes 14:22 (tribulations pour entrer)"],
+    methodo: [
+      "Règle de Miller #4 : rassembler TOUTES les Écritures sur la FTG (Apo 22:11, Dan 8:14, Dan 12:11) pour comprendre la doctrine",
+      "Règle de Miller #10 : la FTG a deux applications (Millérites 1844, Humanité 2026)",
+      "Règle de Miller #11 : jour prophétique = année (fondement du calcul des 2300 jours)",
+      "Règle de Miller #12 : accomplissement multiple (1844 puis 2026)",
+      "Ligne-sur-ligne : FTG-2026 parallèle à la FTG-1844 (Millérites)",
+      "Dispensation : chaque ligne prophétique a sa propre FTG",
+      "Chazon (panoramique) vs Mareh (progressive) : 3/1/2026 est un point Chazon, les étapes 2020→2025 sont Mareh"
+    ],
+    related: ['ligneHumConcept','sanctuaire','apo22','miller','b1844','panium','millerRules','grace'] },
+
+  // BALISES TEMPORELLES (moyennes, noir)
+  { id: 'b1798', title: '1798', type: 'balise', cluster: 'millerite', importance: 5, statement: "Fin des 1260 ans. La papauté reçoit sa blessure mortelle. Labourage prophétique.", related: ['miller','papaute'] },
+  { id: 'b1844', title: '22 octobre 1844', type: 'balise', cluster: 'millerite', importance: 6, statement: "Fin des 2300 jours. Grand Désappointement, révélation du sanctuaire céleste.", related: ['miller','sanctuaire'] },
+  { id: 'b1863', title: '1863', type: 'balise', cluster: 'millerite', importance: 4, statement: "Publication de la carte prophétique officielle du mouvement, sans les 2520.", related: ['miller','carte'] },
+  { id: 'b1989', title: '1989', type: 'balise', cluster: 'royaume6', importance: 6, statement: "Chute du Mur, naissance de l'Ordre International Libéral. Le sixième royaume prend sa forme finale.", related: ['oil','royaume6Concept'] },
+  { id: 'b2020', title: '2020', type: 'balise', cluster: 'royaume6', importance: 5, statement: "Trump n°1 quitte la Maison Blanche. Fin du sixième royaume.", related: ['trump1','f15'] },
+  { id: 'b2021', title: '2021', type: 'balise', cluster: 'royaume7', importance: 5, statement: "Biden inaugure le septième royaume dans sa phase initiale bonne.", related: ['biden','f15'] },
+  { id: 'ld', title: '18 juillet 2024', type: 'balise', cluster: 'loiDim', importance: 8, statement: "Loi du Dimanche. Convention Nationale Républicaine. Union Culture-État. Le trône du septième commence à convoiter la Femme mauvaise.", related: ['f15','trump2','loiDimConcept'] },
+  { id: 'b2025', title: '20 janvier 2025', type: 'balise', cluster: 'royaume7', importance: 7, statement: "Fornication consommée. Trump n°2 prend possession du trône. Incarne la Femme mauvaise.", related: ['trump2','f15'] },
+  { id: 'ftg', title: '3 janvier 2026 · FTG', type: 'balise', cluster: 'ligneHum', importance: 8,
+    definition: "Date-charnière : Fin du Temps de Grâce pour la ligne de l'Humanité. Le sanctuaire investigateur bascule vers l'exécutoire. La Grâce cesse d'être offerte pour cette ligne.",
+    statement: "FTG pour la Ligne de l'Humanité. Le sanctuaire investigateur bascule.",
+    bible: ["Apocalypse 22:11","Daniel 8:14 (2300 jours)"],
+    methodo: ["Ligne-sur-ligne : parallèle 1844/2026","Chazon : point d'ancrage panoramique","Fin de l'offre de la Grâce pour la ligne"],
+    related: ['f17','ligneHumConcept','apo22','sanctuaire','panium','grace'] },
+
+  // PERSONNES (moyennes)
+  { id: 'trump1', title: 'Trump n°1', type: 'personne', cluster: 'royaume6', importance: 5, statement: "Dernier président du sixième royaume (2016-2020).", related: ['f15','b2020','royaume6Concept'] },
+  { id: 'biden', title: 'Biden', type: 'personne', cluster: 'royaume7', importance: 6, statement: "Premier président du septième royaume (2021). Phase initiale bonne.", related: ['f15','b2021','royaume7Concept'] },
+  { id: 'trump2', title: 'Trump n°2', type: 'personne', cluster: 'royaume7', importance: 7, statement: "Incarne la Femme mauvaise. Prend possession du trône le 20/01/2025.", related: ['f15','b2025','apo17','maga'] },
+  { id: 'egw', title: 'Ellen G. White', type: 'personne', cluster: 'millerite', importance: 4, statement: "Prophète du mouvement Millérite. Mission de protéger l'Église.", related: ['miller','b1844'] },
+  { id: 'miller', title: 'William Miller', type: 'personne', cluster: 'millerite', importance: 4, statement: "Fondateur du mouvement Millérite. Prêcheur de la seconde venue.", related: ['b1798','b1844','egw'] },
+
+  // CONCEPTS DOCTRINAUX
+  { id: 'royaume6Concept', title: '6ème Royaume', type: 'concept', cluster: 'royaume6', importance: 6, statement: "Pouvoir décentralisé. Mission de porter l'OIL après 1989. Se termine avec Trump n°1.", related: ['b1989','b2020','trump1','oil'] },
+  { id: 'royaume7Concept', title: '7ème Royaume', type: 'concept', cluster: 'royaume7', importance: 8, statement: "Naît en 2021 avec Biden. Phase initiale bonne. Loi du Dimanche marque le début de sa dérive. Rejette l'OIL via MAGA.", related: ['biden','trump2','ld','maga','apo17'] },
+  { id: 'oil', title: 'OIL', type: 'concept', cluster: 'royaume7', importance: 7,
+    aliases: ['IOL','ordre international liberal','ordre international libéral','ordre liberal','ordre libéral','liberal international order'],
+    definition: "L'Ordre International Libéral (OIL) est le système géopolitique et économique établi après 1989 autour des institutions multilatérales (ONU, OMC, OTAN élargie, UE, accords de libre-échange). C'est ce que le septième royaume avait mission de porter à sa naissance.",
+    statement: "Ordre International Libéral, né en 1989. Ce que le septième royaume avait pour mission de porter.",
+    bible: ["Apocalypse 17:16-17 (les dix cornes haïront la prostituée)","Daniel 7:23-24 (le quatrième royaume)","Apocalypse 13:16-17 (marque de la bête, système commercial global)"],
+    methodo: [
+      "Règle de Miller #7 : les événements sont sujets propres de la prophétie (1989 = date-clé)",
+      "Règle de Miller #11 : dates prophétiques calculées en années",
+      "Ligne-sur-ligne : parallèle Babylone/monarchie universelle - OIL/gouvernance globale",
+      "Chazon : cadre panoramique du septième royaume post-1989"
+    ],
+    related: ['b1989','f16','maga','royaume7Concept','apo17verse','royaume6Concept'] },
+  { id: 'maga', title: 'MAGA', type: 'concept', cluster: 'royaume7', importance: 6,
+    aliases: ['make america great again','projet 2025','project 2025','p2025'],
+    definition: "MAGA (Make America Great Again) est l'instrument doctrinal du rejet officiel de l'OIL par le septième royaume. Le Projet 2025 en constitue la formalisation programmatique.",
+    statement: "Instrument doctrinal du rejet officiel de l'OIL par le septième royaume. Projet 2025.",
+    bible: ["Apocalypse 17:16 (les dix cornes détruiront la prostituée)","Daniel 11:36 (le roi fera selon sa volonté)"],
+    methodo: [
+      "Règle de Miller #7 : événement politique daté = accomplissement prophétique",
+      "Chiasme : OIL/MAGA en miroir inversé (2016 vs 2025)",
+      "Ligne-sur-ligne : rejet d'un ordre = symétrique de son établissement"
+    ],
+    related: ['trump2','f16','oil','ld','royaume7Concept'] },
+  { id: 'apo17', title: 'Apocalypse 17', type: 'concept', cluster: 'apocalypse', importance: 6,
+    aliases: ['apocalypse 17','apo 17','revelation 17','femme et bête','sept rois','sept têtes'],
+    definition: "Apocalypse 17 décrit la Femme (Babylone la Grande) assise sur la Bête écarlate à sept têtes. Les sept têtes sont sept rois : cinq sont tombés, un existe, l'autre n'est pas encore venu. Grille de lecture des sept royaumes prophétiques.",
+    statement: "La Femme et la Bête écarlate. Sept têtes = sept rois. Cinq sont tombés, l'un existe, l'autre n'est pas venu.",
+    bible: ["Apocalypse 17:1-18 (chapitre entier)","Apocalypse 17:10-11 (les sept rois)","Apocalypse 17:16-17 (les dix cornes)"],
+    methodo: [
+      "Règle de Miller #6 : le langage des visions est symbolique quand clairement figuré",
+      "Règle de Miller #8 : les figures ont leur signification biblique (bête, femme, eaux)",
+      "Chazon : grille panoramique des sept royaumes"
+    ],
+    related: ['trump2','royaume7Concept','f15','apo17verse'] },
+  { id: 'loiDimConcept', title: 'Loi du Dimanche', type: 'concept', cluster: 'loiDim', importance: 8,
+    aliases: ['LD','loi dimanche','sunday law','culte du dimanche','dimanche legal','dimanche légal'],
+    definition: "La Loi du Dimanche est le point de bascule du septième royaume. Contrairement à la compréhension antérieure (Église/État), elle est identifiée à partir de 2022 comme une union Culture/État. Marquée le 18 juillet 2024 à la Convention Nationale Républicaine.",
+    statement: "Union Culture-État (non Église-État). Marque le point de bascule du septième royaume.",
+    bible: ["Apocalypse 13:15-17 (marque de la bête, adoration imposée)","Daniel 3 (image d'or, adoration forcée)","Exode 20:8-11 (le sabbat, opposition)"],
+    methodo: [
+      "Règle de Miller #10 : deux applications (ancienne Église/État vs nouvelle Culture/État)",
+      "Règle de Miller #13 : la bonne interprétation converge sans contradiction (correction 2022)",
+      "Mareh : étape progressive dans la dérive du septième royaume"
+    ],
+    related: ['ld','f15','trump2','maga','apo17'] },
+  { id: 'ligneHumConcept', title: "Ligne de l'Humanité", type: 'concept', cluster: 'ligneHum', importance: 7,
+    definition: "L'une des lignes prophétiques du mouvement, spécifique au temps du septième royaume. Commence à 2001 (11/9), se conclut à la FTG-Humanité le 3/1/2026.",
+    statement: "L'une des lignes prophétiques du mouvement. Se termine à la FTG le 3/1/2026.",
+    bible: ["Apocalypse 22:11","Daniel 12:1"],
+    methodo: ["Ligne-sur-ligne","Chazon : ligne panoramique","Dispensation propre à l'Humanité"],
+    related: ['f17','ftg','apo22','panium'] },
+  { id: 'sanctuaire', title: 'Sanctuaire céleste', type: 'concept', cluster: 'millerite', importance: 6,
+    definition: "Le sanctuaire céleste est le lieu du ministère intercesseur du Christ, révélé aux Millérites le 22 octobre 1844 à la fin des 2300 jours. Deux phases : investigateur puis exécutoire.",
+    statement: "Révélé le 22 octobre 1844. Jugement investigatif.",
+    bible: ["Daniel 8:14","Hébreux 8:1-5","Apocalypse 11:19","Lévitique 16 (Yom Kippour)"],
+    methodo: ["Type/anti-type : Yom Kippour terrestre → jugement céleste","Ligne-sur-ligne 1844/2026"],
+    related: ['b1844','ftg','apo22','panium'] },
+  { id: 'papaute', title: 'Papauté', type: 'concept', cluster: 'apocalypse', importance: 5,
+    definition: "Puissance de la petite corne. Reçoit sa blessure mortelle en 1798, sortie de l'histoire du septième royaume.",
+    statement: "Reçoit sa blessure mortelle en 1798. Absente de l'histoire du septième royaume.",
+    bible: ["Daniel 7:24-25","Apocalypse 13:3","2 Thessaloniciens 2:3-4"],
+    methodo: ["Ligne-sur-ligne : la papauté ressuscite dans le 7ème via un autre acteur"],
+    related: ['b1798','apo17'] },
+  { id: 'carte', title: 'Carte prophétique 1863', type: 'concept', cluster: 'millerite', importance: 3,
+    definition: "Carte prophétique officielle du mouvement Millérite publiée en 1863, rejetant les 2520.",
+    statement: "Publication officielle du mouvement, rejetant les 2520.",
+    bible: [], methodo: ["Historique"],
+    related: ['b1863'] },
+
+  // FONDATION MÉTHODOLOGIQUE : LES RÈGLES DE MILLER
+  { id: 'millerRules', title: 'Règles de Miller', type: 'methode', cluster: 'millerite', importance: 8,
+    definition: "Les 14 règles herméneutiques de William Miller (1842) constituent le socle méthodologique de toute lecture prophétique du mouvement. Elles gouvernent l'étude de la Bible ligne-sur-ligne.",
+    statement: "14 règles herméneutiques fondatrices du mouvement Millérite, socle de toute étude prophétique.",
+    bible: ["Ésaïe 28:9-10 (précepte sur précepte, ligne sur ligne)","2 Pierre 1:20 (nulle prophétie n'est d'interprétation particulière)","Jean 5:39 (sondez les Écritures)"],
+    methodo: [
+      "Règle 1 : chaque mot a sa signification propre au sujet",
+      "Règle 2 : toutes les Écritures sont nécessaires, peuvent être étudiées avec profit",
+      "Règle 3 : rien de ce qui est révélé n'est caché",
+      "Règle 4 : pour comprendre une doctrine, rassembler TOUTES les Écritures sur le sujet",
+      "Règle 5 : l'Écriture est son propre interprète",
+      "Règle 6 : le langage des visions est littéral, sauf si clairement figuré",
+      "Règle 7 : personnes, lieux, temps, événements sont les sujets propres de la prophétie",
+      "Règle 8 : les figures ont leur signification biblique",
+      "Règle 9 : les paraboles sont interprétées par leur contexte",
+      "Règle 10 : les figures peuvent avoir deux applications",
+      "Règle 11 : jour prophétique = année (Nombres 14:34, Ézéchiel 4:6)",
+      "Règle 12 : les prophéties peuvent avoir plusieurs accomplissements",
+      "Règle 13 : la bonne interprétation est celle où tout converge sans contradiction",
+      "Règle 14 : la foi ne se force pas, elle est un don"
+    ],
+    related: ['lignesurligne','chazon','mareh','miller','b1844','sanctuaire'] },
+
+  // CONCEPTS MÉTHODOLOGIQUES (blueish, tools de lecture)
+  { id: 'chazon', title: 'Chazon', type: 'methode', cluster: 'apocalypse', importance: 5,
+    definition: "Chazon : vision panoramique, embrasse d'un seul regard une ligne prophétique entière. S'oppose à Mareh, la vision étape par étape.",
+    statement: "Chazon : vue panoramique. Mareh : vue progressive. Deux modes de lecture prophétique.",
+    bible: ["Daniel 8:1 (chazon)","Daniel 10:1 (mareh)"],
+    methodo: ["Chazon : lire l'ensemble","Mareh : lire les transitions"],
+    related: ['mareh','ligneHumConcept','f17'] },
+  { id: 'mareh', title: 'Mareh', type: 'methode', cluster: 'apocalypse', importance: 4,
+    definition: "Mareh : vision progressive, décrit les étapes et transitions à l'intérieur d'une ligne. Complémentaire au Chazon.",
+    statement: "Mareh : vue progressive. Décrit les étapes à l'intérieur d'une ligne.",
+    bible: ["Daniel 10:1"],
+    methodo: ["Suivre les balises","Marquer les transitions"],
+    related: ['chazon','ld','b2025'] },
+  { id: 'lignesurligne', title: 'Ligne-sur-ligne', type: 'methode', cluster: 'millerite', importance: 6,
+    definition: "Méthode fondamentale du mouvement : superposer une ligne prophétique historique (Millérites 1798-1844) à une ligne contemporaine (2001-2026) pour comprendre les balises par parallélisme.",
+    statement: "Méthode : superposer les lignes prophétiques.",
+    bible: ["Ésaïe 28:10 (Precept upon precept, line upon line)"],
+    methodo: ["Superposition","Parallélisme","Correspondance des balises"],
+    related: ['b1844','ftg','miller'] },
+  { id: 'panium', title: 'Panium', type: 'methode', cluster: 'apocalypse', importance: 5,
+    definition: "Panium : le point de transition entre les deux phases du sanctuaire (investigateur → exécutoire). Marque le basculement à la FTG.",
+    statement: "Point de bascule du sanctuaire, à la FTG.",
+    bible: ["Daniel 8:14","Apocalypse 22:11"],
+    methodo: ["Marque le basculement doctrinal"],
+    related: ['ftg','sanctuaire','f17'] },
+
+  // CONCEPTS DOCTRINAUX CENTRAUX (manquaient : Grâce, Sanctification, Alliances, Sabbat, Ligne d'Éden)
+  { id: 'grace', title: 'Grâce', type: 'concept', cluster: 'ligneHum', importance: 8,
+    aliases: ['grace divine','grâce divine','faveur','favor','don de Dieu','grace of God'],
+    definition: "La Grâce est le don gratuit et souverain de Dieu par lequel il agit envers l'humanité. Distincte de la Faveur : la Grâce est le principe, la Faveur son effet manifeste. Elle se décline en justification (couvre le passé), sanctification (transforme le présent) et glorification (garantit l'avenir). Elle est dispensée par le ministère intercesseur du Christ dans le sanctuaire céleste. La FTG est le moment où la Grâce cesse d'être offerte pour une ligne.",
+    statement: "Don gratuit de Dieu. Justification, sanctification, glorification. Cesse à la FTG.",
+    bible: ["Éphésiens 2:8-9 (par grâce, par la foi)","Tite 2:11 (la grâce est apparue pour tous)","Romains 5:1-2 (justifiés par la foi, accès à cette grâce)","2 Corinthiens 12:9 (ma grâce te suffit)","Apocalypse 22:11 (clôture du temps de grâce)"],
+    methodo: [
+      "Règle de Miller #4 : rassembler TOUTES les Écritures sur la grâce",
+      "Règle de Miller #5 : l'Écriture s'interprète elle-même (grâce = don, faveur = effet)",
+      "Distinction grâce/faveur (fondamentale au mouvement)",
+      "Trois dimensions : justification, sanctification, glorification",
+      "Lien avec le sanctuaire céleste (ministère intercesseur)"
+    ],
+    related: ['justification','sanctification','sanctuaire','ftg','f17','apo22','ligneHumConcept'] },
+  { id: 'sanctification', title: 'Sanctification', type: 'concept', cluster: 'ligneHum', importance: 6,
+    aliases: ['sanctifier','sanctification progressive','work of a lifetime'],
+    definition: "La Sanctification est le travail de toute une vie par lequel le croyant est transformé à l'image du Christ. Elle progresse à mesure que les opportunités se multiplient, l'expérience s'agrandit et les connaissances s'accroissent. Elle n'est pas la perfection acquise mais la croissance dans la grâce.",
+    statement: "Travail de toute une vie. Croissance dans la grâce. Non-perfection acquise.",
+    bible: ["1 Thessaloniciens 4:3 (la volonté de Dieu est votre sanctification)","Hébreux 12:14 (poursuivez la sanctification)","2 Pierre 3:18 (croissez dans la grâce)"],
+    methodo: ["Progression, non état statique","Croissance dans la grâce","Règle de Miller #4 : rassembler les textes sur la sanctification"],
+    related: ['grace','justification','sanctuaire'] },
+  { id: 'justification', title: 'Justification', type: 'concept', cluster: 'ligneHum', importance: 6,
+    aliases: ['justifier','justified by faith','justifiés par la foi'],
+    definition: "La Justification est l'acte judiciaire par lequel Dieu déclare juste le pécheur qui met sa foi en Christ. Elle couvre le passé, restaure la position devant Dieu. Elle précède la sanctification qui, elle, transforme la vie.",
+    statement: "Acte judiciaire de Dieu : déclare juste le pécheur qui croit. Couvre le passé.",
+    bible: ["Romains 3:24 (justifiés gratuitement par sa grâce)","Romains 5:1 (justifiés par la foi, paix avec Dieu)","Galates 2:16 (nul n'est justifié par les œuvres de la loi)"],
+    methodo: ["Distincte de la sanctification","Précède l'appropriation de la grâce sanctifiante"],
+    related: ['grace','sanctification'] },
+  { id: 'sabbat', title: 'Sabbat', type: 'concept', cluster: 'ligneHum', importance: 7,
+    aliases: ['sabbath','samedi','septième jour','7ème jour','shabbat'],
+    definition: "Le Sabbat est le septième jour de la semaine (samedi), institué par Dieu à la Création. Signe de l'alliance perpétuelle entre Dieu et son peuple. Point de bascule à la Loi du Dimanche, où sa mise à l'écart institutionnelle devient marqueur prophétique.",
+    statement: "Septième jour, signe perpétuel de l'alliance. Point de bascule à la Loi du Dimanche.",
+    bible: ["Genèse 2:2-3 (Dieu bénit le septième jour)","Exode 20:8-11 (souviens-toi du jour du sabbat)","Ézéchiel 20:12 (signe entre moi et vous)","Apocalypse 14:12 (persévérance des saints, commandements de Dieu)"],
+    methodo: ["Règle de Miller #4 : rassembler tous les textes sur le sabbat","Ligne-sur-ligne : Création → Décalogue → Fin des temps (Apo 14)","Type/anti-type : sabbat hebdomadaire → repos éternel"],
+    related: ['loiDimConcept','ancienneAlliance','nouvelleAlliance','sanctuaire'] },
+  { id: 'ancienneAlliance', title: 'Ancienne Alliance', type: 'concept', cluster: 'ligneHum', importance: 5,
+    aliases: ['old covenant','alliance mosaïque'],
+    definition: "L'Ancienne Alliance est le pacte conclu entre Dieu et Israël au Sinaï, structuré par le système patriarcal depuis l'Éden. Elle prend fin avec la ratification de la Nouvelle Alliance dans le sang du Christ. Ses ombres pointent vers les réalités célestes.",
+    statement: "Pacte du Sinaï. Structure patriarcale depuis l'Éden. Prend fin en Christ.",
+    bible: ["Exode 24:7-8 (Moïse asperge le sang de l'alliance)","Hébreux 8:6-13 (nouvelle alliance excellente)","Jérémie 31:31-34 (voici, les jours viennent...)"],
+    methodo: ["Type/anti-type","Ligne-sur-ligne : Sinaï → Golgotha"],
+    related: ['nouvelleAlliance','sabbat','sanctuaire'] },
+  { id: 'nouvelleAlliance', title: 'Nouvelle Alliance', type: 'concept', cluster: 'ligneHum', importance: 5,
+    aliases: ['new covenant','alliance christique','alliance en Christ'],
+    definition: "La Nouvelle Alliance est ratifiée dans le sang du Christ. Elle grave la loi dans le cœur (Jérémie 31), fonde la vie du croyant sur la grâce, et ouvre l'accès au sanctuaire céleste.",
+    statement: "Loi gravée dans le cœur. Sang du Christ. Accès au sanctuaire céleste.",
+    bible: ["Jérémie 31:31-34","Hébreux 8:8-12","Luc 22:20 (cette coupe est la nouvelle alliance en mon sang)","Matthieu 26:28"],
+    methodo: ["Fondée sur la grâce","Distincte de l'Ancienne (Hébreux 8)"],
+    related: ['ancienneAlliance','grace','sabbat'] },
+  { id: 'ligneEdenConcept', title: "Ligne d'Éden", type: 'concept', cluster: 'ligneEden', importance: 7,
+    aliases: ['ligne eden','ligne d eden','edenic line'],
+    definition: "La Ligne d'Éden est l'une des lignes prophétiques du mouvement. Elle traverse toute l'histoire humaine depuis l'Éden originel jusqu'à l'Éden restauré. Distincte de la Ligne de l'Humanité, elle porte spécifiquement la trajectoire du peuple de l'Alliance.",
+    statement: "Ligne prophétique portant la trajectoire du peuple de l'Alliance, d'Éden à Éden.",
+    bible: ["Genèse 2 (Éden originel)","Apocalypse 22:1-5 (Éden restauré)","Ésaïe 51:3 (Éden, jardin de l'Éternel)"],
+    methodo: ["Ligne-sur-ligne : Éden originel → Éden restauré","Distinction avec la Ligne de l'Humanité","Chazon : lecture panoramique"],
+    related: ['ancienneAlliance','nouvelleAlliance','grace','sanctuaire'] },
+
+  // VERSETS BIBLIQUES (petits, encre foncée)
+  { id: 'apo22', title: 'Apocalypse 22:11', type: 'verset', cluster: 'ligneHum', importance: 5,
+    definition: "« Que celui qui est injuste soit encore injuste, que celui qui est souillé se souille encore ; que le juste pratique encore la justice, et que celui qui est saint se sanctifie encore. »",
+    statement: "Verset-clé de la FTG. Clôture du plan de rédemption.",
+    bible: ["Apocalypse 22:11"],
+    methodo: ["Verset de clôture"],
+    related: ['ftg','ligneHumConcept','sanctuaire'] },
+  { id: 'dan814', title: 'Daniel 8:14', type: 'verset', cluster: 'millerite', importance: 5,
+    definition: "« Jusqu'à deux mille trois cents soirs et matins ; puis le sanctuaire sera purifié. » Fondement de la date du 22/10/1844.",
+    statement: "2300 jours. Purification du sanctuaire.",
+    bible: ["Daniel 8:14"],
+    methodo: ["Fondement chronologique Millérite"],
+    related: ['b1844','sanctuaire','lignesurligne'] },
+  { id: 'apo17verse', title: 'Apocalypse 17:10-11', type: 'verset', cluster: 'apocalypse', importance: 5,
+    definition: "« Cinq sont tombés, un existe, l'autre n'est pas encore venu... la bête qui était et qui n'est plus est elle-même un huitième, et de sept elle est. »",
+    statement: "Sept têtes, sept rois. Structure du septième royaume.",
+    bible: ["Apocalypse 17:10-11"],
+    methodo: ["Chazon : structure d'ensemble"],
+    related: ['f15','apo17','royaume7Concept'] },
+];
+
+// ============================================================================
+// PHYSIQUE
+// ============================================================================
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = canvas.width = window.innerWidth * dpr;
+  H = canvas.height = window.innerHeight * dpr;
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  // Bug fix : setTransform reset le state avant chaque scale, sinon les
+  // scales s'accumulent à chaque resize (agrandissement exponentiel du canvas)
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.scale(dpr, dpr);
+}
+window.addEventListener('resize', () => {
+  resize();
+  // Reclamp les particules dans la nouvelle bounding box pour éviter
+  // qu'elles restent hors écran après un shrink
+  particles.forEach(p => {
+    if (p.x < 40) p.x = 40;
+    if (p.x > window.innerWidth - 40) p.x = window.innerWidth - 40;
+    if (p.y < 60) p.y = 60;
+    if (p.y > window.innerHeight - 60) p.y = window.innerHeight - 60;
+  });
+});
+resize();
+
+// Zoom + pan state
+let viewX = 0, viewY = 0, viewScale = 1;
+let targetScale = 1;
+
+// Mouse state
+const mouse = { x: window.innerWidth/2, y: window.innerHeight/2, down: false, dragX: 0, dragY: 0, dragging: false };
+let cursorAttract = false;  // quand invocation active
+
+// Créer les objets vivants
+class Particle {
+  constructor(data) {
+    Object.assign(this, data);
+    const cluster = CLUSTERS[this.cluster];
+    // Position initiale = centre du cluster + jitter
+    const w = window.innerWidth, h = window.innerHeight;
+    const jitter = 120;
+    this.x = cluster.cx * w + (Math.random() - 0.5) * jitter;
+    this.y = cluster.cy * h + (Math.random() - 0.5) * jitter;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.hx = this.x; this.hy = this.y;  // home position (cluster center attractor)
+    this.baseRadius = 3 + this.importance * 0.8;
+    this.radius = this.baseRadius;
+    this.glow = 0;
+    this.color = cluster.color;
+    this.opacityBase = 0.4 + this.importance * 0.06;
+    this.opacity = this.opacityBase;
+    this.pulsePhase = Math.random() * Math.PI * 2;
+    this.hovered = false;
+    this.active = false;
+    this.relevance = 0;
+  }
+
+  update(dt) {
+    const cluster = CLUSTERS[this.cluster];
+    const w = window.innerWidth, h = window.innerHeight;
+    // Attraction douce vers cluster
+    const clusterX = cluster.cx * w;
+    const clusterY = cluster.cy * h;
+    const dx = clusterX - this.x;
+    const dy = clusterY - this.y;
+    const distToCluster = Math.hypot(dx, dy) + 0.001;
+    if (distToCluster > 200) {
+      this.vx += dx / distToCluster * 0.015;
+      this.vy += dy / distToCluster * 0.015;
+    }
+
+    // Brownien léger (respiration)
+    this.pulsePhase += 0.01;
+    this.vx += (Math.random() - 0.5) * 0.05;
+    this.vy += (Math.random() - 0.5) * 0.05;
+
+    // Attraction curseur
+    if (cursorAttract && this.relevance > 0.5) {
+      const cdx = mouse.x - this.x;
+      const cdy = mouse.y - this.y;
+      const cd = Math.hypot(cdx, cdy) + 0.001;
+      this.vx += cdx / cd * 0.6 * this.relevance;
+      this.vy += cdy / cd * 0.6 * this.relevance;
+    } else if (cursorAttract && this.relevance < 0.3) {
+      // Éloigne les non-pertinents
+      const cdx = mouse.x - this.x;
+      const cdy = mouse.y - this.y;
+      const cd = Math.hypot(cdx, cdy) + 0.001;
+      if (cd < 300) {
+        this.vx -= cdx / cd * 0.3;
+        this.vy -= cdy / cd * 0.3;
+      }
+    }
+
+    // Damping fort (mouvement doux)
+    this.vx *= 0.94;
+    this.vy *= 0.94;
+
+    this.x += this.vx;
+    this.y += this.vy;
+
+    // Bounce doux
+    if (this.x < 40) { this.x = 40; this.vx *= -0.5; }
+    if (this.x > w - 40) { this.x = w - 40; this.vx *= -0.5; }
+    if (this.y < 60) { this.y = 60; this.vy *= -0.5; }
+    if (this.y > h - 60) { this.y = h - 60; this.vy *= -0.5; }
+
+    // Glow decay
+    this.glow *= 0.92;
+    this.radius += (this.baseRadius + (this.hovered ? 4 : 0) + (this.active ? 6 : 0) - this.radius) * 0.15;
+
+    // Respire (pulse subtil)
+    this.opacity = this.opacityBase + Math.sin(this.pulsePhase) * 0.08;
+    if (this.hovered) this.opacity = 1;
+    if (this.active) this.opacity = 1;
+  }
+
+  draw(ctx, viewScale, viewX, viewY) {
+    const px = (this.x - viewX) * viewScale + window.innerWidth/2 * (1 - viewScale);
+    const py = (this.y - viewY) * viewScale + window.innerHeight/2 * (1 - viewScale);
+    const r = this.radius * viewScale;
+
+    // Glow
+    if (this.glow > 0.01 || this.hovered || this.active) {
+      const glowR = r * 6 * (this.hovered ? 1.5 : 1);
+      const grad = ctx.createRadialGradient(px, py, 0, px, py, glowR);
+      grad.addColorStop(0, this.color + '40');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(px, py, glowR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Fill
+    ctx.globalAlpha = this.opacity;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ring pour type=fiche
+    if (this.type === 'fiche') {
+      ctx.globalAlpha = this.opacity * 0.7;
+      ctx.strokeStyle = this.color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(px, py, r + 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+  }
+}
+
+const particles = NODES.map(n => new Particle(n));
+
+// Liens (edges)
+const edges = [];
+NODES.forEach(n => {
+  (n.related || []).forEach(rid => {
+    const target = NODES.find(m => m.id === rid);
+    if (target && n.id < rid) {
+      edges.push([n.id, rid]);
+    }
+  });
+});
+
+function getParticle(id) { return particles.find(p => p.id === id); }
+
+// ============================================================================
+// RENDU
+// ============================================================================
+let time = 0;
+
+function draw() {
+  time += 1;
+  // Fond papier
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Cluster halos (très subtils)
+  Object.entries(CLUSTERS).forEach(([key, c]) => {
+    const cx = c.cx * window.innerWidth;
+    const cy = c.cy * window.innerHeight;
+    const px = (cx - viewX) * viewScale + window.innerWidth/2 * (1 - viewScale);
+    const py = (cy - viewY) * viewScale + window.innerHeight/2 * (1 - viewScale);
+    const r = 200 * viewScale;
+    const grad = ctx.createRadialGradient(px, py, 0, px, py, r);
+    grad.addColorStop(0, c.color + '0f');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Edges
+  edges.forEach(([aId, bId]) => {
+    const a = getParticle(aId);
+    const b = getParticle(bId);
+    if (!a || !b) return;
+    const ax = (a.x - viewX) * viewScale + window.innerWidth/2 * (1 - viewScale);
+    const ay = (a.y - viewY) * viewScale + window.innerHeight/2 * (1 - viewScale);
+    const bx = (b.x - viewX) * viewScale + window.innerWidth/2 * (1 - viewScale);
+    const by = (b.y - viewY) * viewScale + window.innerHeight/2 * (1 - viewScale);
+    const anyActive = a.active || b.active || a.hovered || b.hovered;
+    ctx.strokeStyle = anyActive ? 'rgba(139,14,24,0.5)' : 'rgba(42,48,64,0.08)';
+    ctx.lineWidth = anyActive ? 1.5 : 0.5;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    // Courbe de Bézier légère
+    const mx = (ax + bx) / 2 + Math.sin(time * 0.01 + a.pulsePhase) * 8;
+    const my = (ay + by) / 2 + Math.cos(time * 0.01 + b.pulsePhase) * 8;
+    ctx.quadraticCurveTo(mx, my, bx, by);
+    ctx.stroke();
+  });
+
+  // Particules
+  particles.forEach(p => {
+    p.update();
+    p.draw(ctx, viewScale, viewX, viewY);
+  });
+
+  // Smooth zoom
+  viewScale += (targetScale - viewScale) * 0.12;
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+// ============================================================================
+// INTERACTION
+// ============================================================================
+const cursorWrap = document.getElementById('cursorWrap');
+const tooltip = document.getElementById('tooltip');
+
+function screenToWorld(sx, sy) {
+  const wx = (sx - window.innerWidth/2 * (1 - viewScale)) / viewScale + viewX;
+  const wy = (sy - window.innerHeight/2 * (1 - viewScale)) / viewScale + viewY;
+  return { x: wx, y: wy };
+}
+
+// Curseur : suivi lissé pour un mouvement plus vivant
+let cursorTargetX = window.innerWidth / 2;
+let cursorTargetY = window.innerHeight / 2;
+let cursorCurrentX = cursorTargetX;
+let cursorCurrentY = cursorTargetY;
+
+function animateCursor() {
+  // Lerp doux pour rendre le curseur "vivant" (léger retard, comme les particules)
+  cursorCurrentX += (cursorTargetX - cursorCurrentX) * 0.28;
+  cursorCurrentY += (cursorTargetY - cursorCurrentY) * 0.28;
+  cursorWrap.style.transform = `translate(${cursorCurrentX}px, ${cursorCurrentY}px) translate(-50%, -50%)`;
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// Tracking document-level : le curseur suit partout et détermine son état visuel
+// Bug fix : centralisation. Avant on avait deux handlers (document + canvas) qui
+// se marchaient dessus (document retirait 'active' que canvas venait d'ajouter).
+document.addEventListener('mousemove', (e) => {
+  cursorTargetX = e.clientX;
+  cursorTargetY = e.clientY;
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+
+  const target = e.target;
+  // Priorité : text > pointer > active (particule) > neutre
+  const isText = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA';
+  const isPointer = !!target.closest('.pill, .close, .invocation-hint, button, a');
+
+  // Détection hover particule (uniquement si sur canvas)
+  let hoveredParticle = null;
+  if (target === canvas && !isText && !isPointer) {
+    const world = screenToWorld(e.clientX, e.clientY);
+    particles.forEach(p => {
+      const d = Math.hypot(p.x - world.x, p.y - world.y);
+      if (d < (p.radius + 6) / viewScale) hoveredParticle = p;
+    });
+  }
+
+  // Applique les états
+  cursorWrap.classList.remove('active', 'pointer', 'text');
+  if (isText) cursorWrap.classList.add('text');
+  else if (isPointer) cursorWrap.classList.add('pointer');
+  else if (hoveredParticle) cursorWrap.classList.add('active');
+
+  // Met à jour les particules survolées (pour glow visuel + tooltip)
+  particles.forEach(p => { p.hovered = (p === hoveredParticle); });
+  if (hoveredParticle) {
+    hoveredParticle.glow = 1;
+    tooltip.textContent = hoveredParticle.title;
+    tooltip.style.left = Math.min(e.clientX + 20, window.innerWidth - 200) + 'px';
+    tooltip.style.top = e.clientY + 'px';
+    tooltip.classList.add('show');
+  } else {
+    tooltip.classList.remove('show');
+  }
+});
+
+// Sortie fenêtre : masque le curseur
+document.addEventListener('mouseleave', () => {
+  cursorWrap.style.opacity = '0';
+});
+document.addEventListener('mouseenter', () => {
+  cursorWrap.style.opacity = '1';
+});
+
+// Pan drag : mousemove pour le drag uniquement (le hover est géré au niveau document)
+canvas.addEventListener('mousemove', (e) => {
+  if (mouse.down && !mouse.dragging) {
+    const d = Math.hypot(e.clientX - mouse.dragX, e.clientY - mouse.dragY);
+    if (d > 5) mouse.dragging = true;
+  }
+  if (mouse.dragging) {
+    viewX -= (e.clientX - mouse.dragX) / viewScale;
+    viewY -= (e.clientY - mouse.dragY) / viewScale;
+    mouse.dragX = e.clientX;
+    mouse.dragY = e.clientY;
+    // Pendant le drag, on suspend le tooltip
+    tooltip.classList.remove('show');
+    particles.forEach(p => p.hovered = false);
+  }
+});
+
+canvas.addEventListener('mousedown', (e) => {
+  mouse.down = true;
+  mouse.dragX = e.clientX;
+  mouse.dragY = e.clientY;
+});
+
+canvas.addEventListener('mouseup', (e) => {
+  if (mouse.down && !mouse.dragging) {
+    // C'était un clic simple : on ouvre le panel de la particule cliquée
+    const world = screenToWorld(e.clientX, e.clientY);
+    let clicked = null;
+    particles.forEach(p => {
+      const d = Math.hypot(p.x - world.x, p.y - world.y);
+      if (d < (p.radius + 8) / viewScale) clicked = p;
+    });
+    if (clicked) openPanel(clicked);
+  }
+  mouse.down = false;
+  mouse.dragging = false;
+});
+
+// Zoom vers le curseur (comportement Figma/type éditeur) et pas vers le centre
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const oldScale = targetScale;
+  const delta = -e.deltaY * 0.001;
+  const newScale = Math.max(0.5, Math.min(3, oldScale + delta * oldScale));
+  if (newScale === oldScale) return;
+
+  // Compensation viewX/viewY pour garder le point sous le curseur fixe
+  // Formule dérivée de screenToWorld : world = (screen - centerX*(1-scale))/scale + view
+  // On veut world_old(mouse) == world_new(mouse) après le changement de scale.
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight / 2;
+  const worldBeforeX = (e.clientX - centerX * (1 - oldScale)) / oldScale + viewX;
+  const worldBeforeY = (e.clientY - centerY * (1 - oldScale)) / oldScale + viewY;
+
+  targetScale = newScale;
+  // Ajuste immédiatement viewX/Y (le lissage se fait sur viewScale seul)
+  viewX = worldBeforeX - (e.clientX - centerX * (1 - newScale)) / newScale;
+  viewY = worldBeforeY - (e.clientY - centerY * (1 - newScale)) / newScale;
+}, { passive: false });
+
+// ============================================================================
+// PANEL
+// ============================================================================
+const panel = document.getElementById('panel');
+
+function openPanel(p) {
+  // Bug fix : ferme l'oracle si ouvert pour éviter l'overlap visuel
+  if (oracle && oracle.classList.contains('open')) oracle.classList.remove('open');
+  particles.forEach(x => x.active = false);
+  p.active = true;
+  p.glow = 1;
+
+  document.getElementById('panelKicker').textContent = ({
+    fiche: 'Fiche doctrinale',
+    balise: 'Balise prophétique',
+    personne: 'Personne · Roi prophétique',
+    concept: 'Concept',
+    methode: 'Méthode herméneutique',
+    verset: 'Verset biblique'
+  })[p.type] || 'Item';
+  document.getElementById('panelTitle').innerHTML = p.title;
+  document.getElementById('panelMeta').innerHTML = `
+    <div><b>${CLUSTERS[p.cluster].label}</b></div>
+    <div>Importance <b>${p.importance}/10</b></div>
+  `;
+
+  // Corps structuré : définition + statement + biblique + méthodologie
+  let body = '';
+  if (p.definition) {
+    body += `<div style="margin-bottom:20px;"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--cardinal);text-transform:uppercase;margin-bottom:8px;">Définition</div><p>${highlightTerms(p.definition)}</p></div>`;
+  }
+  if (p.statement && p.statement !== p.definition) {
+    body += `<p>${highlightTerms(p.statement)}</p>`;
+  }
+  if (p.bible && p.bible.length > 0) {
+    body += `<div style="margin-top:22px;"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--cardinal);text-transform:uppercase;margin-bottom:10px;">Ancrage biblique</div>`;
+    p.bible.forEach(v => {
+      body += `<div style="padding:8px 14px;margin:4px 0;background:var(--papier-froid);border-left:2px solid var(--encre);font-size:14px;font-style:italic;color:var(--encre-douce);">${v}</div>`;
+    });
+    body += `</div>`;
+  }
+  if (p.methodo && p.methodo.length > 0) {
+    body += `<div style="margin-top:22px;"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--cardinal);text-transform:uppercase;margin-bottom:10px;">Méthodologie</div><ul style="list-style:none;padding:0;margin:0;">`;
+    p.methodo.forEach(m => {
+      const isMiller = m.startsWith('Règle');
+      body += `<li style="padding:6px 0 6px 20px;position:relative;font-size:14px;line-height:1.6;color:var(--encre-douce);"><span style="position:absolute;left:0;top:9px;width:${isMiller?'8px':'6px'};height:${isMiller?'8px':'6px'};background:${isMiller?'var(--cardinal)':'transparent'};border:${isMiller?'none':'1px solid var(--encre-douce)'};border-radius:${isMiller?'50%':'0'};"></span>${m}</li>`;
+    });
+    body += `</ul></div>`;
+  }
+  document.getElementById('panelBody').innerHTML = body;
+
+  // Related pills
+  const pills = document.getElementById('panelPills');
+  pills.innerHTML = '';
+  (p.related || []).forEach(rid => {
+    const target = NODES.find(m => m.id === rid);
+    if (!target) return;
+    const el = document.createElement('span');
+    el.className = 'pill' + (target.type === 'fiche' ? ' cardinal' : '');
+    el.textContent = target.title;
+    el.onclick = () => {
+      const targetP = getParticle(rid);
+      if (targetP) openPanel(targetP);
+    };
+    pills.appendChild(el);
+  });
+
+  panel.classList.add('open');
+}
+
+function closePanel() {
+  panel.classList.remove('open');
+  particles.forEach(x => x.active = false);
+}
+window.closePanel = closePanel;
+
+// ============================================================================
+// INVOCATION (Assistant)
+// ============================================================================
+const invocInput = document.getElementById('invocationInput');
+const invocSignal = document.getElementById('invocSignal');
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && document.activeElement !== invocInput) {
+    e.preventDefault();
+    invocInput.focus();
+    cursorAttract = true;
+    invocSignal.classList.remove('show');
+  }
+  if (e.key === 'Escape') {
+    invocInput.value = '';
+    invocInput.blur();
+    cursorAttract = false;
+    particles.forEach(p => p.relevance = 0);
+    closePanel();
+    closeOracle();
+  }
+});
+
+invocInput.addEventListener('focus', () => {
+  cursorAttract = true;
+});
+invocInput.addEventListener('blur', () => {
+  setTimeout(() => { if (!invocInput.value) { cursorAttract = false; particles.forEach(p => p.relevance = 0); } }, 300);
+});
+
+// Mots vides à ignorer pour ne pas polluer le score
+const STOPWORDS = new Set([
+  'est','ce','le','la','les','des','de','du','un','une','et','ou','en','au','aux',
+  'que','qui','quoi','quelle','quel','quelles','quels','quest','quel','quels',
+  'dans','pour','par','sur','avec','sans','comme','plus','tres','tres','the','of','and'
+]);
+
+function computeRelevance(query, p) {
+  const q = query.toLowerCase().replace(/[?!.,;:]/g, '');
+  const title = p.title.toLowerCase();
+  const def = (p.definition || '').toLowerCase();
+  const stmt = (p.statement || '').toLowerCase();
+  const aliases = (p.aliases || []).map(a => a.toLowerCase());
+
+  let score = 0;
+
+  // (1) Titre entier contenu dans la query = signal FORT
+  const titleClean = title.replace(/^fiche \d+ — /, '').replace(/[—·]/g,' ').trim();
+  if (q.includes(titleClean.toLowerCase()) && titleClean.length >= 2) score += 15;
+
+  // (1bis) Alias entier contenu dans la query = signal FORT (couvre "IOL" vs "OIL")
+  aliases.forEach(al => {
+    if (al.length >= 2 && q.includes(al)) score += 12;
+  });
+
+  // (2) Mots du titre ou d'un alias matchés dans la query = signal fort
+  const wordsFromTitle = titleClean.toLowerCase().split(/[\s—·]+/).filter(w => w.length >= 2 && !STOPWORDS.has(w));
+  const wordsFromAliases = aliases.flatMap(al => al.split(/[\s—·]+/).filter(w => w.length >= 2 && !STOPWORDS.has(w)));
+  [...new Set([...wordsFromTitle, ...wordsFromAliases])].forEach(tw => {
+    const re = new RegExp('\\b' + tw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+    if (re.test(q)) score += 6;
+  });
+
+  // (3) Tokens de la query (>=2 chars pour les acronymes) matchés dans titre/def/stmt/aliases
+  const tokens = q.split(/[\s-']+/).filter(t => t.length >= 2 && !STOPWORDS.has(t));
+  tokens.forEach(t => {
+    if (title.includes(t)) score += 3;
+    if (def.includes(t)) score += 2.5;
+    if (stmt.includes(t)) score += 1;
+    aliases.forEach(al => { if (al.includes(t)) score += 2; });
+  });
+
+  // (4) Bonus type : fiche > concept > balise > méthode > verset > personne
+  const typeBonus = { fiche: 1.2, concept: 1.0, methode: 0.9, balise: 0.9, verset: 0.8, personne: 0.9 };
+  score *= (typeBonus[p.type] || 1);
+
+  return score;
+}
+
+invocInput.addEventListener('input', () => {
+  const q = invocInput.value;
+  if (!q.trim()) {
+    particles.forEach(p => p.relevance = 0);
+    return;
+  }
+  const scores = particles.map(p => computeRelevance(q, p));
+  const max = Math.max(...scores, 1);
+  particles.forEach((p, i) => {
+    p.relevance = scores[i] / max;  // normalisé 0..1 pour l'attraction physique
+    p._rawScore = scores[i];
+  });
+});
+
+invocInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && invocInput.value.trim()) {
+    invokeOracle(invocInput.value.trim());
+  }
+});
+
+// Signal apparait après 3s si rien fait
+setTimeout(() => { invocSignal.classList.add('show'); }, 3000);
+
+// ============================================================================
+// ORACLE (Réponse assistant)
+// ============================================================================
+const oracle = document.getElementById('oracle');
+
+function highlightTerms(text) {
+  if (!text || typeof text !== 'string') return text;
+  return text.replace(/(\d{2}\/\d{2}\/\d{4}|\d{4}|Loi du Dimanche|OIL|MAGA|Femme mauvaise|septième royaume|sixième royaume|Biden|Trump n°[12]|FTG|sanctuaire|Ligne de l'Humanité|Millérites|Chazon|Mareh|Miller)/g, '<strong>$1</strong>');
+}
+
+// ============================================================================
+// V1.7/V1.8 : URL du vrai backend RAG + gestion du fil de conversation
+// ============================================================================
+// Pour brancher sur le vrai agent Opus + Knowledge Store, tape simplement une
+// question et appuie Entree. Si le backend n'est pas joignable, on retombe
+// sur l'Oracle local (dataset limite).
+const BACKEND_URL = 'http://localhost:8080/ai-librarian/ask-json';
+const USE_BACKEND = true;  // Mettre false pour forcer le mode local demo
+
+// V1.8 : historique de conversation, envoyé à chaque nouvelle question
+// pour permettre les follow-ups ("et pour la sanctification ?", "approfondis
+// le point 3", etc.). Reset au clic sur le bouton "Nouveau fil" ou Escape.
+const CONVERSATION = {
+  history: [],   // [{role: 'user'|'assistant', content: string}, ...]
+  turns: [],     // Pour l'affichage : [{question, answer, timestamp}, ...]
+};
+
+async function invokeOracle(question) {
+  // Bug fix : ferme le panel si ouvert pour éviter l'overlap visuel
+  if (panel && panel.classList.contains('open')) panel.classList.remove('open');
+
+  // Clear l'input pour permettre de taper le prochain follow-up
+  invocInput.value = '';
+
+  // V1.8 : on n'écrase plus le contenu, on empile un nouveau turn
+  const turn = { question, answer: null, loading: true, error: null, timestamp: Date.now() };
+  CONVERSATION.turns.push(turn);
+  renderConversation();
+  oracle.classList.add('open');
+  scrollOracleToBottom();
+
+  // V1.7 : tentative sur le vrai backend RAG en premier
+  if (USE_BACKEND) {
+    try {
+      // POST pour envoyer l'historique de conversation
+      const res = await fetch(BACKEND_URL, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: question,
+          history: CONVERSATION.history,
+        }),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error + (data.detail ? ' - ' + data.detail : ''));
+
+      turn.answer = data.answer;
+      turn.loading = false;
+      turn.source = 'backend';
+
+      // Enrichit l'historique pour les follow-ups
+      CONVERSATION.history.push({ role: 'user', content: question });
+      const answerText = extractAnswerAsText(data.answer && data.answer.answer);
+      CONVERSATION.history.push({ role: 'assistant', content: answerText });
+      // Cap historique : garde 10 derniers échanges (20 messages)
+      if (CONVERSATION.history.length > 20) {
+        CONVERSATION.history = CONVERSATION.history.slice(-20);
+      }
+
+      renderConversation();
+      scrollOracleToBottom();
+      return;
+    } catch (e) {
+      console.warn('[Oracle] Backend indisponible, fallback local :', e.message);
+      turn.error = e.message;
+      // Fallback local : on continue avec l'implémentation dataset
+    }
+  }
+
+  // Recompute au cas où (si Enter appuyé sans avoir input event)
+  const scores = particles.map(p => computeRelevance(question, p));
+  const max = Math.max(...scores, 1);
+  particles.forEach((p, i) => { p.relevance = scores[i] / max; p._rawScore = scores[i]; });
+
+  // Filtrer avec un score minimum absolu (pas juste normalisé)
+  const relevant = [...particles]
+    .filter(p => p._rawScore >= 3)
+    .sort((a, b) => b._rawScore - a._rawScore);
+
+  document.getElementById('oracleQuestion').textContent = question;
+
+  if (relevant.length === 0) {
+    document.getElementById('oracleBody').innerHTML = `<div class="block"><div class="block-label">Concept inconnu</div><p>La constellation ne connaît pas encore ce concept. Il n'est pas indexé dans la mémoire structurée de l'Institution. Reformule ou explore visuellement les points de la nappe.</p></div>`;
+    document.getElementById('oracleSources').innerHTML = '';
+    oracle.classList.add('open');
+    return;
+  }
+
+  // === POINT PRINCIPAL === (celui qui pilote la réponse)
+  const principal = relevant[0];
+
+  // Signal "match approximatif" : si le meilleur score est modeste (<= 15),
+  // et surtout si la query ne matche NI le titre entier NI un alias, on
+  // signale à l'utilisateur que la réponse peut ne pas correspondre à ce
+  // qu'il cherche vraiment.
+  // Seuil 15 = à partir duquel on considère qu'on a un vrai match "titre" ou "alias".
+  const hasStrongMatch = principal._rawScore >= 15;
+  const approximatifBanner = !hasStrongMatch
+    ? `<div class="block" style="background:rgba(139,14,24,0.05);border-left:2px solid var(--cardinal);padding:14px 18px;margin-bottom:20px;">
+        <div class="block-label" style="margin-bottom:6px;">Match approximatif</div>
+        <p style="font-size:14px;color:var(--encre-douce);margin:0;">Aucun concept ne correspond exactement à ta question. La constellation propose ce qui s'en approche par mots-clés, mais le concept demandé n'est peut-être pas encore indexé.</p>
+      </div>`
+    : '';
+
+  // ==== BLOC 1 : DÉFINITION ==== (du point principal directement)
+  const definitionText = principal.definition || principal.statement;
+  const definitionHTML = `
+    <div class="block">
+      <div class="block-label">Définition</div>
+      <p>${highlightTerms(definitionText)}</p>
+    </div>`;
+
+  // ==== BLOC 2 : NOTIONS CLÉS ==== (les related du point principal, PAS les autres résultats)
+  const relatedIds = principal.related || [];
+  const cles = relatedIds
+    .map(id => NODES.find(n => n.id === id))
+    .filter(n => n && n.type !== 'verset' && n.type !== 'methode')
+    .slice(0, 5);
+  const clesHTML = cles.length > 0
+    ? `<div class="block">
+        <div class="block-label">Notions clés</div>
+        <ul>${cles.map(p => `<li><em>${p.title}</em> — ${highlightTerms(p.definition || p.statement)}</li>`).join('')}</ul>
+      </div>`
+    : '';
+
+  // ==== BLOC 3 : ANCRAGE BIBLIQUE ==== (versets du point principal + versets pertinents relatifs)
+  const versets = new Map();
+  // D'abord ceux du principal
+  (principal.bible || []).forEach(v => versets.set(v, principal.title));
+  // Puis ceux des related qui sont de type "verset"
+  relatedIds.forEach(id => {
+    const n = NODES.find(m => m.id === id);
+    if (n && n.type === 'verset' && n.definition) versets.set(n.title, n.definition);
+  });
+  // Enfin, versets des autres related non-verset
+  relatedIds.slice(0, 3).forEach(id => {
+    const n = NODES.find(m => m.id === id);
+    if (n && n.bible) n.bible.forEach(v => { if (!versets.has(v)) versets.set(v, n.title); });
+  });
+  const versetsArr = [...versets.entries()].slice(0, 6);
+  const bibleHTML = versetsArr.length > 0
+    ? `<div class="block">
+        <div class="block-label">Ancrage biblique</div>
+        ${versetsArr.map(([ref, ctx]) => {
+          const isQuote = ctx && ctx.startsWith('«');
+          return isQuote
+            ? `<div class="verset"><span class="ref">${ref}</span>${ctx}</div>`
+            : `<div class="verset"><span class="ref">${ref}</span><span style="font-style:normal;color:var(--gris-brume);font-size:12px;">Référé par : ${ctx}</span></div>`;
+        }).join('')}
+      </div>`
+    : '';
+
+  // ==== BLOC 4 : MÉTHODOLOGIE APPLIQUÉE ==== (méthodes du principal + méthodes des related)
+  const methodesSet = new Set();
+  (principal.methodo || []).forEach(m => methodesSet.add(m));
+  relatedIds.forEach(id => {
+    const n = NODES.find(m => m.id === id);
+    if (n && n.methodo) n.methodo.forEach(m => methodesSet.add(m));
+  });
+  const methodesArr = [...methodesSet];
+  const millerRulesInMethodes = methodesArr.filter(m => m.startsWith('Règle de Miller') || m.startsWith('Règle #'));
+  const autresMethodes = methodesArr.filter(m => !m.startsWith('Règle de Miller') && !m.startsWith('Règle #')).slice(0, 6);
+
+  const methodoHTML = methodesArr.length > 0
+    ? `<div class="block">
+        <div class="block-label">Méthodologie appliquée</div>
+        ${millerRulesInMethodes.length > 0 ? `
+          <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--gris-brume); text-transform:uppercase; margin:8px 0 4px;">↳ Règles de Miller citées</div>
+          <ul>${millerRulesInMethodes.map(m => `<li class="methodo">${m}</li>`).join('')}</ul>
+        ` : ''}
+        ${autresMethodes.length > 0 ? `
+          <div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--gris-brume); text-transform:uppercase; margin:14px 0 4px;">↳ Méthodes complémentaires</div>
+          <ul>${autresMethodes.map(m => `<li class="methodo">${m}</li>`).join('')}</ul>
+        ` : ''}
+      </div>`
+    : '';
+
+  // Sources locales
+  const sourceIds = new Set([principal.id]);
+  relevant.filter(p => p.type === 'fiche' && p.id !== principal.id).slice(0, 2).forEach(p => sourceIds.add(p.id));
+  relevant.filter(p => p.id !== principal.id && !sourceIds.has(p.id)).slice(0, 3).forEach(p => sourceIds.add(p.id));
+  const sourcesLocal = [...sourceIds].map(id => getParticle(id)).filter(p => p);
+
+  // Stocke dans le turn (fallback local)
+  const currentTurn = CONVERSATION.turns[CONVERSATION.turns.length - 1];
+  if (currentTurn) {
+    currentTurn.answer = {
+      html: approximatifBanner + definitionHTML + clesHTML + bibleHTML + methodoHTML,
+      sources: sourcesLocal.map(p => ({ id: p.id, title: p.title, type: p.type })),
+    };
+    currentTurn.loading = false;
+    currentTurn.source = 'local';
+
+    // Enrichir l'historique (dataset local, pour cohérence des follow-ups même en mode dégradé)
+    const textForHistory = [definitionText, ...cles.map(c => (c.definition || c.statement)), ...methodesArr].filter(Boolean).join(' ');
+    CONVERSATION.history.push({ role: 'user', content: question });
+    CONVERSATION.history.push({ role: 'assistant', content: textForHistory });
+    if (CONVERSATION.history.length > 20) CONVERSATION.history = CONVERSATION.history.slice(-20);
+  }
+  renderConversation();
+  scrollOracleToBottom();
+}
+
+function closeOracle() {
+  oracle.classList.remove('open');
+}
+window.closeOracle = closeOracle;
+
+// ============================================================================
+// V1.7 : Loader + rendu réponse backend structurée
+// ============================================================================
+function showOracleLoader() {
+  document.getElementById('oracleBody').innerHTML = `
+    <div class="oracle-loader" style="padding:60px 0;text-align:center;">
+      <div style="display:inline-block;width:32px;height:32px;border:2px solid var(--grille);border-top-color:var(--cardinal);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+      <div style="margin-top:20px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--gris-brume);text-transform:uppercase;">
+        L'agent interroge la bibliothèque…
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--gris-brume);font-style:italic;">
+        Query understanding → multi-query → rerank → socle doctrinal → génération Opus
+      </div>
+    </div>
+    <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+  `;
+}
+
+// V2.4 - Extrait un turn complet en texte brut lisible : question + definition
+// + notions cles + ancrage biblique + methodologie + sources. Prêt à coller.
+function extractTurnAsText(turn) {
+  const lines = [];
+  lines.push(`Question : ${turn.question}`);
+  lines.push('');
+  const a = turn.answer || {};
+  const s = (a.answer && typeof a.answer === 'object') ? a.answer : a;
+
+  if (s.definition) {
+    lines.push('— Définition —');
+    lines.push(s.definition);
+    lines.push('');
+  }
+  if (Array.isArray(s.notions_cles) && s.notions_cles.length) {
+    lines.push('— Notions clés —');
+    s.notions_cles.forEach(n => lines.push('• ' + (typeof n === 'object' ? (n.notion || JSON.stringify(n)) : n)));
+    lines.push('');
+  }
+  if (Array.isArray(s.ancrage_biblique) && s.ancrage_biblique.length) {
+    lines.push('— Ancrage biblique —');
+    s.ancrage_biblique.forEach(v => {
+      if (typeof v === 'object') {
+        const ref = v.reference || '';
+        const cite = v.citation || '';
+        lines.push(`• ${ref}${cite ? ' — ' + cite : ''}`);
+      } else {
+        lines.push('• ' + v);
+      }
+    });
+    lines.push('');
+  }
+  if (Array.isArray(s.methodologie) && s.methodologie.length) {
+    lines.push('— Méthodologie appliquée —');
+    s.methodologie.forEach(m => lines.push('• ' + m));
+    lines.push('');
+  }
+
+  const sources = turn.answer && turn.answer.sources;
+  if (Array.isArray(sources) && sources.length) {
+    lines.push('— Sources —');
+    sources.forEach(src => lines.push('• ' + (src.title || src.item_id || 'Source')));
+    lines.push('');
+  }
+
+  if (turn.timestamp) {
+    const d = new Date(turn.timestamp);
+    lines.push(`— Généré le ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR')} —`);
+  }
+  return lines.join('\n');
+}
+
+// V2.4 - Impression du turn via nouvelle fenetre print-friendly
+function printTurn(turn) {
+  const txt = extractTurnAsText(turn);
+  const q = (turn.question || '').replace(/</g, '&lt;');
+  const body = txt.replace(/</g, '&lt;').replace(/^Question : .+\n\n/, '');
+  // Construit les tags script par concat pour que le parser HTML ne les voie pas
+  const closeTag = '<' + '/' + 'script>';
+  const openTag = '<' + 'script>';
+  const html =
+    '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>' +
+    q.slice(0, 80) +
+    '</title><style>' +
+    'body{font-family:Georgia,"Times New Roman",serif;max-width:720px;margin:2cm auto;color:#222;line-height:1.55;}' +
+    'h1{font-size:18px;text-transform:uppercase;letter-spacing:2px;border-bottom:2px solid #333;padding-bottom:10px;}' +
+    'h2{font-size:13px;text-transform:uppercase;letter-spacing:3px;margin-top:24px;color:#555;}' +
+    'pre{white-space:pre-wrap;font-family:inherit;font-size:13px;}' +
+    '.meta{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:2px;margin-top:30px;border-top:1px dashed #ccc;padding-top:10px;}' +
+    '@media print{body{margin:1.5cm;}}' +
+    '</style></head><body>' +
+    '<h1>' + q + '</h1>' +
+    '<pre>' + body + '</pre>' +
+    '<div class="meta">Bibliothèque numérique EAE — Enseignant Constellation</div>' +
+    openTag + 'window.onload=function(){window.print();setTimeout(function(){window.close();},500);};' + closeTag +
+    '</body></html>';
+  const w = window.open('', '_blank', 'width=800,height=900');
+  if (!w) { alert("Impossible d'ouvrir la fenêtre d'impression (pop-ups bloqués ?)"); return; }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+}
+
+function backendAnswerToHTML(answer) {
+  if (!answer) return `<div class="block"><p>Réponse vide.</p></div>`;
+  const structured = answer.answer;
+
+  if (typeof structured === 'string') {
+    return `<div class="block"><p>${highlightTerms(structured).replace(/\n/g, '</p><p>')}</p></div>`;
+  }
+  if (!structured || typeof structured !== 'object') {
+    return `<div class="block"><p>Format de réponse inattendu.</p></div>`;
+  }
+
+  let html = '';
+
+  if (structured._warning) {
+    html += `<div class="block" style="background:rgba(139,14,24,0.05);border-left:2px solid var(--cardinal);padding:14px 18px;margin-bottom:20px;">
+      <div class="block-label" style="margin-bottom:6px;">Note</div>
+      <p style="font-size:13px;color:var(--encre-douce);margin:0;">${structured._warning}</p>
+    </div>`;
+  }
+
+  if (structured.definition) {
+    html += `<div class="block">
+      <div class="block-label">Définition</div>
+      <p>${highlightTerms(structured.definition)}</p>
+    </div>`;
+  }
+
+  if (Array.isArray(structured.notions_cles) && structured.notions_cles.length > 0) {
+    html += `<div class="block">
+      <div class="block-label">Notions clés</div>
+      <ul>${structured.notions_cles.map(n => `<li>${highlightTerms(n)}</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  if (Array.isArray(structured.ancrage_biblique) && structured.ancrage_biblique.length > 0) {
+    html += `<div class="block">
+      <div class="block-label">Ancrage biblique</div>
+      ${structured.ancrage_biblique.map(v => {
+        const ref = typeof v === 'object' ? (v.reference || '') : String(v);
+        const cite = typeof v === 'object' ? (v.citation || '') : '';
+        return `<div class="verset"><span class="ref">${ref}</span>${cite}</div>`;
+      }).join('')}
+    </div>`;
+  }
+
+    // Méthodologie
+    if (Array.isArray(structured.methodologie) && structured.methodologie.length > 0) {
+      const millerRules = structured.methodologie.filter(m => /^Règle (de Miller |#)/i.test(m));
+      const autres = structured.methodologie.filter(m => !/^Règle (de Miller |#)/i.test(m));
+      html += `<div class="block">
+        <div class="block-label">Méthodologie appliquée</div>
+        ${millerRules.length > 0 ? `
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gris-brume);text-transform:uppercase;margin:8px 0 4px;">↳ Règles de Miller citées</div>
+          <ul>${millerRules.map(m => `<li class="methodo">${m}</li>`).join('')}</ul>
+        ` : ''}
+        ${autres.length > 0 ? `
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gris-brume);text-transform:uppercase;margin:14px 0 4px;">↳ Méthodes complémentaires</div>
+          <ul>${autres.map(m => `<li class="methodo">${m}</li>`).join('')}</ul>
+        ` : ''}
+      </div>`;
+    }
+
+  return html;
+}
+
+// ============================================================================
+// V1.8 : rendu du fil de conversation (turns empilés)
+// ============================================================================
+function extractAnswerAsText(structured) {
+  if (typeof structured === 'string') return structured;
+  if (!structured || typeof structured !== 'object') return '';
+  const parts = [];
+  if (structured.definition) parts.push(structured.definition);
+  if (Array.isArray(structured.notions_cles)) parts.push(structured.notions_cles.join(' | '));
+  if (Array.isArray(structured.methodologie)) parts.push(structured.methodologie.join(' | '));
+  return parts.join(' — ');
+}
+
+function renderConversation() {
+  const body = document.getElementById('oracleBody');
+  const sourcesEl = document.getElementById('oracleSources');
+  if (CONVERSATION.turns.length === 0) {
+    body.innerHTML = '';
+    sourcesEl.innerHTML = '';
+    return;
+  }
+
+  const nb = CONVERSATION.turns.length;
+  let html = '';
+
+  CONVERSATION.turns.forEach((turn, idx) => {
+    const isLast = idx === nb - 1;
+    const opacityClass = isLast ? 'turn-current' : 'turn-past';
+
+    html += `<div class="conv-turn ${opacityClass}">`;
+
+    // Question (follow-up ou principale)
+    if (idx > 0) {
+      html += `<div class="conv-followup-label">Follow-up n°${idx}</div>`;
+    }
+    html += `<div class="conv-question">« ${turn.question} »</div>`;
+
+    // Réponse
+    if (turn.loading) {
+      html += `<div class="oracle-loader" style="padding:40px 0;text-align:center;">
+        <div style="display:inline-block;width:28px;height:28px;border:2px solid var(--grille);border-top-color:var(--cardinal);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+        <div style="margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--gris-brume);text-transform:uppercase;">
+          L'agent interroge la bibliothèque…
+        </div>
+        <div style="margin-top:6px;font-size:11px;color:var(--gris-brume);font-style:italic;">
+          Query understanding → multi-query → rerank → socle doctrinal → Opus${CONVERSATION.history.length > 0 ? ' + historique ' + (CONVERSATION.history.length / 2 | 0) + ' échanges' : ''}
+        </div>
+      </div>`;
+    } else if (turn.error) {
+      html += `<div class="block" style="background:rgba(139,14,24,0.05);border-left:2px solid var(--cardinal);padding:14px 18px;">
+        <div class="block-label">Erreur backend</div>
+        <p style="font-size:13px;color:var(--encre-douce);margin:0;">${turn.error}</p>
+      </div>`;
+    } else if (turn.answer) {
+      // Réponse : soit HTML (fallback local) soit structure JSON (backend)
+      if (turn.source === 'backend') {
+        html += backendAnswerToHTML(turn.answer);
+      } else if (turn.answer.html) {
+        html += turn.answer.html;
+      }
+
+      // Sources locales du turn
+      const turnSources = turn.answer.sources || (turn.answer.sources = []);
+      if (Array.isArray(turnSources) && turnSources.length > 0) {
+        html += `<div class="conv-sources">
+          <span class="conv-sources-label">Sources</span>
+          ${turnSources.map(s => {
+            const isCardinal = s.type === 'fiche' || (typeof s.title === 'string' && s.title.toLowerCase().includes('fiche'));
+            return `<span class="pill${isCardinal ? ' cardinal' : ''}" data-source-id="${s.id || s.item_id || ''}">${s.title || 'Source'}</span>`;
+          }).join('')}
+          <span style="margin-left:12px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gris-brume);text-transform:uppercase;">↳ ${turn.source === 'backend' ? 'Agent RAG V1.6/V1.7/V1.8' : 'Mode local'}</span>
+        </div>`;
+      }
+
+      // V2.4 — Boutons Copier / Imprimer pour la reponse complete (question + reponse + sources)
+      html += `<div class="turn-actions" data-turn-index="${idx}" style="margin-top:18px;padding-top:14px;border-top:1px dashed var(--grille);display:flex;gap:10px;align-items:center;">
+        <button class="btn-turn-copy" data-turn-index="${idx}" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;background:transparent;border:1px solid var(--grille);color:var(--encre-douce);padding:7px 14px;cursor:pointer;transition:all 0.2s;">
+          ⧉ Copier
+        </button>
+        <button class="btn-turn-print" data-turn-index="${idx}" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;background:transparent;border:1px solid var(--grille);color:var(--encre-douce);padding:7px 14px;cursor:pointer;transition:all 0.2s;">
+          ⎙ Imprimer
+        </button>
+        <span class="btn-turn-feedback" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gris-brume);text-transform:uppercase;opacity:0;transition:opacity 0.3s;"></span>
+      </div>`;
+    }
+
+    html += `</div>`;
+    // Separateur discret entre turns
+    if (!isLast) html += `<div class="conv-separator"></div>`;
+  });
+
+  body.innerHTML = html;
+
+  // Brancher les pills sources locales sur openPanel
+  body.querySelectorAll('.pill[data-source-id]').forEach(pill => {
+    const id = pill.dataset.sourceId;
+    if (!id) return;
+    pill.addEventListener('click', () => {
+      const p = getParticle(id);
+      if (p) openPanel(p);
+    });
+  });
+
+  // V2.4 - Boutons Copier/Imprimer par turn
+  body.querySelectorAll('.btn-turn-copy').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const idx = parseInt(btn.dataset.turnIndex, 10);
+      const turn = CONVERSATION.turns[idx];
+      if (!turn) return;
+      const text = extractTurnAsText(turn);
+      try {
+        await navigator.clipboard.writeText(text);
+        showFeedback(btn, '✓ Copié');
+      } catch (e) {
+        // Fallback : selection manuelle via textarea invisible
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showFeedback(btn, '✓ Copié'); }
+        catch { showFeedback(btn, '✗ Échec'); }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+  body.querySelectorAll('.btn-turn-print').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.turnIndex, 10);
+      const turn = CONVERSATION.turns[idx];
+      if (!turn) return;
+      printTurn(turn);
+    });
+  });
+  body.querySelectorAll('.btn-turn-copy, .btn-turn-print').forEach(b => {
+    b.addEventListener('mouseenter', () => { b.style.background = 'var(--grille)'; b.style.color = 'var(--encre)'; });
+    b.addEventListener('mouseleave', () => { b.style.background = 'transparent'; b.style.color = 'var(--encre-douce)'; });
+  });
+
+  function showFeedback(btn, msg) {
+    const fb = btn.parentElement.querySelector('.btn-turn-feedback');
+    if (!fb) return;
+    fb.textContent = msg;
+    fb.style.opacity = '1';
+    setTimeout(() => { fb.style.opacity = '0'; }, 2000);
+  }
+
+  // Header : boutons "Nouveau fil" pour reset
+  sourcesEl.innerHTML = `
+    <span class="conv-nb">Fil de conversation · ${nb} échange${nb > 1 ? 's' : ''}</span>
+    <button class="conv-reset" onclick="resetConversation()">＋ Nouveau fil</button>
+  `;
+}
+
+function scrollOracleToBottom() {
+  requestAnimationFrame(() => {
+    oracle.scrollTop = oracle.scrollHeight;
+  });
+}
+
+function resetConversation() {
+  CONVERSATION.turns = [];
+  CONVERSATION.history = [];
+  closeOracle();
+}
+window.resetConversation = resetConversation;
+
+// Cache la question courante quand on tape ailleurs (mais pas sur invocation input)
+document.addEventListener('mousedown', (e) => {
+  if (oracle.classList.contains('open') && !oracle.contains(e.target) && e.target !== invocInput && !e.target.closest('.invocation')) {
+    // Ne ferme QUE si on clique hors oracle ET hors invocation
+    // Sinon on ne pourrait pas taper un follow-up dans l'invocation
+    // Note V1.8 : on ne ferme plus par click extérieur car cela perturbe le fil
+    // closeOracle();
+  }
+});
+</script>
+
+</body>
+</html>

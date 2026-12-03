@@ -1,0 +1,176 @@
+<?php
+/**
+ * Page « fiche / item » — The Institution
+ *
+ * Layout 2 colonnes : article principal + sidebar métadonnées Dublin Core
+ * + fiches liées. Adapté du mockup mockup_item.html.
+ */
+$site = $this->currentSite();
+$item = $this->item;
+
+$title = $item->displayTitle();
+$desc = $item->displayDescription();
+$body = $item->value('bibo:content')
+     ?: $item->value('dcterms:abstract')
+     ?: $item->value('dcterms:description');
+
+$class = $item->resourceClass();
+$classLabel = $class ? $class->label() : 'Item';
+
+$version = $item->value('dcterms:hasVersion');
+$lang = $item->value('dcterms:language');
+$date = $item->value('dcterms:date');
+$creator = $item->value('dcterms:creator');
+$subjects = $item->value('dcterms:subject', ['all' => true]) ?: [];
+$related = $item->value('dcterms:relation', ['all' => true]) ?: [];
+
+// Métadonnées Dublin Core à afficher dans la sidebar (label, valeur)
+$dcTerms = [
+    'dcterms:identifier' => 'Identifiant',
+    'dcterms:date'       => 'Date',
+    'dcterms:creator'    => 'Auteur',
+    'dcterms:language'   => 'Langue',
+    'dcterms:hasVersion' => 'Version',
+    'dcterms:source'     => 'Source',
+    'dcterms:rights'     => 'Droits',
+];
+?>
+
+<div class="container">
+    <div class="item-layout">
+        <div>
+            <nav class="breadcrumb" aria-label="<?= $this->translate('Fil d\'Ariane') ?>">
+                <a href="<?= $site->siteUrl() ?>" data-i18n data-i18n-fr="Accueil" data-i18n-en="Home">Accueil</a>
+                <span class="sep">/</span>
+                <a href="<?= $site->siteUrl($site->slug()) ?>/item"
+                   data-i18n data-i18n-fr="Bibliothèque" data-i18n-en="Library">Bibliothèque</a>
+                <span class="sep">/</span>
+                <span><?= $this->escapeHtml($classLabel) ?></span>
+            </nav>
+
+            <div class="item-hero">
+                <div class="item-badges">
+                    <span class="fbadge class"><?= $this->escapeHtml($classLabel) ?></span>
+                    <?php if ($version): ?>
+                        <span class="fbadge version">v<?= $this->escapeHtml((string)$version) ?></span>
+                    <?php endif; ?>
+                    <?php if ($lang): ?>
+                        <span class="fbadge langue"><?= $this->escapeHtml((string)$lang) ?></span>
+                    <?php endif; ?>
+                </div>
+
+                <h1 class="item-title"><?= $this->escapeHtml($title) ?></h1>
+                <?php if ($desc): ?>
+                    <p class="item-subtitle"><?= $this->escapeHtml((string)$desc) ?></p>
+                <?php endif; ?>
+
+                <div class="item-meta-inline">
+                    <?php if ($date): ?>
+                        <div class="meta-block">
+                            <span data-i18n data-i18n-fr="Publié le" data-i18n-en="Published">Publié le</span>
+                            <strong><?= $this->escapeHtml((string)$date) ?></strong>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($creator): ?>
+                        <div class="meta-block">
+                            <span data-i18n data-i18n-fr="Auteur" data-i18n-en="Author">Auteur</span>
+                            <strong><?= $this->escapeHtml((string)$creator) ?></strong>
+                        </div>
+                    <?php endif; ?>
+                    <div class="meta-block">
+                        <span data-i18n data-i18n-fr="Identifiant" data-i18n-en="Identifier">Identifiant</span>
+                        <strong>#<?= $item->id() ?></strong>
+                    </div>
+                </div>
+
+                <div class="item-actions">
+                    <a href="<?= $this->url('ai-librarian') ?>?q=<?= urlencode('À propos de « ' . $title . ' »') ?>"
+                       class="btn-fiche primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20l9-16H3l9 16z"/>
+                        </svg>
+                        <span data-i18n data-i18n-fr="Interroger l'IA sur ce document"
+                              data-i18n-en="Ask AI about this document">
+                            Interroger l'IA sur ce document
+                        </span>
+                    </a>
+                    <a href="<?= $site->siteUrl($site->slug()) ?>/item?resource_class_label=<?= urlencode($classLabel) ?>"
+                       class="btn-fiche ghost">
+                        <span data-i18n data-i18n-fr="Voir tout"
+                              data-i18n-en="View all">Voir tout</span>
+                    </a>
+                </div>
+            </div>
+
+            <?php if ($body): ?>
+                <article class="item-body">
+                    <?= $body ?>
+                </article>
+            <?php elseif ($media = $item->media()): ?>
+                <article class="item-body">
+                    <?php foreach ($media as $m): ?>
+                        <div style="margin-bottom: 16px;">
+                            <?= $m->render() ?>
+                        </div>
+                    <?php endforeach; ?>
+                </article>
+            <?php endif; ?>
+        </div>
+
+        <aside class="item-side">
+            <div class="side-card">
+                <div class="side-card-title">
+                    <span data-i18n data-i18n-fr="Métadonnées" data-i18n-en="Metadata">Métadonnées</span>
+                </div>
+                <div class="dc-list">
+                    <?php foreach ($dcTerms as $term => $label): ?>
+                        <?php $val = $item->value($term); if (!$val) continue; ?>
+                        <div class="dc-row">
+                            <span class="dc-key"><?= $this->escapeHtml($label) ?></span>
+                            <span class="dc-val"><?= $this->escapeHtml((string)$val) ?></span>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <?php if (!empty($subjects)): ?>
+                <div class="side-card">
+                    <div class="side-card-title">
+                        <span data-i18n data-i18n-fr="Sujets" data-i18n-en="Subjects">Sujets</span>
+                        <span class="count"><?= count($subjects) ?></span>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        <?php foreach ($subjects as $s): ?>
+                            <span class="fbadge langue"><?= $this->escapeHtml((string)$s) ?></span>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($related)): ?>
+                <div class="side-card">
+                    <div class="side-card-title">
+                        <span data-i18n data-i18n-fr="Documents liés" data-i18n-en="Related">Documents liés</span>
+                        <span class="count"><?= count($related) ?></span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <?php foreach ($related as $r): ?>
+                            <?php if ($r->type() === 'resource'): ?>
+                                <?php $rItem = $r->valueResource(); ?>
+                                <a href="<?= $this->escapeHtml($rItem->siteUrl($site->slug())) ?>"
+                                   class="source-item">
+                                    <div class="source-title" style="margin-top: 0;">
+                                        <?= $this->escapeHtml($rItem->displayTitle()) ?>
+                                    </div>
+                                </a>
+                            <?php else: ?>
+                                <span class="dc-val"><?= $this->escapeHtml((string)$r) ?></span>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </aside>
+    </div>
+</div>

@@ -1,0 +1,72 @@
+<?php
+/**
+ * Page « browse items » — The Institution
+ *
+ * Grille de cards + pagination. Filtres et facettes gérés par Omeka en amont.
+ */
+$site = $this->currentSite();
+$items = $this->items;
+$this->headTitle($this->translate('Bibliothèque'));
+?>
+
+<section class="hero" style="padding: 64px 0 24px;">
+    <div class="container-hero">
+        <div class="section-eyebrow" style="justify-content: center;">
+            <span data-i18n data-i18n-fr="Bibliothèque" data-i18n-en="Library">Bibliothèque</span>
+        </div>
+        <h1 style="font-family: var(--font-display); font-weight: 500;
+                   font-size: clamp(40px, 5vw, 64px); line-height: 1.05;
+                   letter-spacing: -0.03em; margin: 0 0 16px;">
+            <span data-i18n data-i18n-fr="Tous les documents" data-i18n-en="All documents">Tous les documents</span>
+        </h1>
+        <p class="lead" style="text-align: center;"
+           data-i18n data-i18n-fr="Fiches, études, PDFs, images et pages du mouvement."
+           data-i18n-en="Sheets, studies, PDFs, images and movement pages.">
+            Fiches, études, PDFs, images et pages du mouvement.
+        </p>
+    </div>
+</section>
+
+<section class="block" style="padding-top: 32px;">
+    <div class="container">
+        <?php if ($this->pagination): ?>
+            <div style="display: flex; justify-content: space-between; align-items: center;
+                        margin-bottom: 24px; font-family: var(--font-mono); font-size: 11px;
+                        color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em;">
+                <span><?= $this->translate('Résultats') ?> · <?= count($items) ?></span>
+                <?= $this->pagination() ?>
+            </div>
+        <?php endif; ?>
+
+        <div class="cards">
+            <?php foreach ($items as $item): ?>
+                <?php
+                    $title = $item->displayTitle();
+                    $desc = $item->displayDescription();
+                    $date = $item->value('dcterms:date');
+                    $class = $item->resourceClass();
+                    $classLabel = $class ? $class->label() : 'Item';
+                    $url = $item->siteUrl($site->slug());
+                ?>
+                <a href="<?= $this->escapeHtml($url) ?>" class="card">
+                    <div class="card-head">
+                        <span class="card-tag"><?= $this->escapeHtml($classLabel) ?></span>
+                        <span><?= $date ? $this->escapeHtml((string)$date) : '' ?></span>
+                    </div>
+                    <h3><?= $this->escapeHtml($title) ?></h3>
+                    <?php if ($desc): ?><p><?= $this->escapeHtml((string)$desc) ?></p><?php endif; ?>
+                    <div class="card-meta">
+                        <span data-i18n data-i18n-fr="Ouvrir" data-i18n-en="Open">Ouvrir</span>
+                        <span style="margin-left: auto;">→</span>
+                    </div>
+                </a>
+            <?php endforeach; ?>
+        </div>
+
+        <?php if ($this->pagination): ?>
+            <div style="margin-top: 48px; display: flex; justify-content: center;">
+                <?= $this->pagination() ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</section>

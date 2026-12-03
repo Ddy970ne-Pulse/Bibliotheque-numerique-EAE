@@ -11,7 +11,7 @@ $this->headTitle('Recherche — Bibliothèque numérique');
 
     <form method="get" action="<?= $this->escapeHtmlAttr($this->url('ai-librarian')) ?>" class="ai-librarian-search-form">
         <label for="ai-librarian-q">Rechercher par mot-clé ou thème</label>
-        <input type="text" id="ai-librarian-q" name="q" value="<?= $this->escapeHtmlAttr($query) ?>" placeholder="Ex. : un thème, une notion, un mot du corpus">
+        <input type="text" id="ai-librarian-q" name="q" value="<?= $this->escapeHtmlAttr($query) ?>" placeholder="Ex. : un thème, une notion, un mot de la bibliothèque">
         <button type="submit">Rechercher</button>
     </form>
 
@@ -20,7 +20,7 @@ $this->headTitle('Recherche — Bibliothèque numérique');
         <a href="<?= $this->escapeHtmlAttr($this->url('ai-librarian/ask')) ?><?= $query ? '?q=' . urlencode($query) : '' ?>">
             Interroger l'assistant de recherche
         </a>
-        — les réponses sont toujours limitées et sourcées aux études de ce corpus.
+        — les réponses sont toujours limitées et sourcées aux études de cette bibliothèque.
     </p>
 
     <?php if ($query !== ''): ?>

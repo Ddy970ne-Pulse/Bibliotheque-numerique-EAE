@@ -1,0 +1,40 @@
+<?php
+/**
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var \Mapper\Api\Representation\MapperRepresentation|string|null $mapping
+ * @var \Mapper\Api\Representation\MapperRepresentation|string|null $resource
+ * @var \Mapper\Form\MappingForm $form
+ */
+
+$plugins = $this->getHelperPluginManager();
+$escape = $plugins->get('escapeHtml');
+$assetUrl = $plugins->get('assetUrl');
+$translate = $plugins->get('translate');
+
+$this->headLink()
+    ->appendStylesheet($assetUrl('css/mapper.css', 'Mapper'));
+$this->headScript()
+    ->appendFile($assetUrl('js/codemirror-mapper.js', 'Mapper'));
+
+$this->htmlElement('body')->appendAttribute('class', 'mapper add');
+
+$form->prepare();
+?>
+
+<?= $this->pageTitle($translate('Create new mapping'), 1, $translate('Mapper')) ?>
+
+<div id="mapper">
+    <h2><?= $escape($translate('Create new mapping')) ?></h2>
+    <?php
+    $submit = $form->get('submit');
+    $submit->setAttribute('form', $form->getAttribute('id'));
+    $form->remove('submit');
+    echo $this->form()->openTag($form);
+    echo $this->formCollection($form);
+    echo $this->form()->closeTag();
+    ?>
+</div>
+
+<div id="page-actions">
+    <?= $this->formSubmit($submit) ?>
+</div>

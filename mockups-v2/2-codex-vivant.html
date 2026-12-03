@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup 2 — Le Codex Vivant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=UnifrakturCook:wght@700&family=Cormorant+Unicase:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --creme: #f4ecd8;
+  --creme-fonce: #e8dcc0;
+  --sepia: #6b4e2e;
+  --sepia-clair: #9c7a4e;
+  --encre: #1c1108;
+  --encre-rouge: #8b1a1a;
+  --encre-bleue: #3a4a6b;
+  --or-vieilli: #a8863d;
+  --parchemin: #f9f2e0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--creme);
+  color: var(--encre);
+  font-family: 'EB Garamond', 'Times New Roman', serif;
+  font-size: 18px; line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* Fond parchemin */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(107,78,46,0.08) 0%, transparent 40%),
+    radial-gradient(ellipse at 80% 70%, rgba(107,78,46,0.06) 0%, transparent 40%),
+    var(--creme);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.31 0 0 0 0 0.18 0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* === HEADER === */
+header {
+  padding: 24px 50px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px double var(--sepia);
+  position: sticky; top: 0; z-index: 100;
+  background: var(--creme);
+  background-image: linear-gradient(rgba(244,236,216,0.98), rgba(244,236,216,0.95));
+}
+.logo {
+  font-family: 'UnifrakturCook', serif;
+  font-size: 34px; color: var(--encre-rouge);
+  letter-spacing: 2px;
+}
+nav ul {
+  list-style: none; display: flex; gap: 32px;
+}
+nav a {
+  color: var(--encre); text-decoration: none;
+  font-family: 'Cormorant Unicase', serif;
+  font-size: 14px; letter-spacing: 3px; text-transform: uppercase;
+  position: relative;
+  padding: 4px 0;
+}
+nav a:hover { color: var(--encre-rouge); }
+nav a:hover::before {
+  content: '❦'; position: absolute; left: -18px; top: 0;
+  color: var(--or-vieilli); animation: dance 0.6s ease;
+}
+@keyframes dance {
+  0% { transform: rotate(-20deg) scale(0); opacity: 0; }
+  50% { transform: rotate(10deg) scale(1.2); opacity: 1; }
+  100% { transform: rotate(0) scale(1); opacity: 1; }
+}
+
+/* === HERO INCIPIT === */
+.incipit {
+  padding: 100px 60px 120px;
+  max-width: 1200px; margin: 0 auto;
+  text-align: center; position: relative;
+}
+.incipit .ornement-top {
+  font-size: 48px; color: var(--or-vieilli);
+  margin-bottom: 30px; letter-spacing: 20px;
+}
+.incipit .surtitre {
+  font-family: 'Cormorant Unicase', serif;
+  font-size: 14px; letter-spacing: 8px;
+  color: var(--sepia); text-transform: uppercase;
+  margin-bottom: 30px;
+}
+.incipit h1 {
+  font-size: clamp(48px, 7vw, 96px);
+  font-weight: 500; line-height: 1.1;
+  color: var(--encre-rouge);
+  font-family: 'EB Garamond', serif;
+  letter-spacing: -1px;
+  margin-bottom: 40px;
+}
+.incipit h1 .initiale {
+  font-family: 'UnifrakturCook', serif;
+  font-size: 1.6em; float: none;
+  color: var(--encre-rouge);
+}
+.incipit .subtitre {
+  font-style: italic; font-size: 22px;
+  color: var(--sepia); max-width: 700px; margin: 0 auto 50px;
+  line-height: 1.6;
+}
+.incipit .subtitre em {
+  color: var(--encre-rouge); font-style: normal;
+  border-bottom: 1px solid var(--or-vieilli);
+  padding-bottom: 2px;
+}
+.incipit .actions { display: flex; gap: 20px; justify-content: center; }
+.btn {
+  padding: 14px 32px; text-decoration: none;
+  font-family: 'Cormorant Unicase', serif;
+  font-size: 13px; letter-spacing: 4px; text-transform: uppercase;
+  border: 1px solid var(--encre);
+  color: var(--encre); background: transparent;
+  transition: all 0.4s;
+  position: relative;
+}
+.btn:hover {
+  background: var(--encre); color: var(--creme);
+}
+.btn-primary {
+  background: var(--encre-rouge); border-color: var(--encre-rouge);
+  color: var(--creme);
+}
+.btn-primary:hover { background: var(--encre); }
+
+/* === PAGE COMME LIVRE === */
+.chapitre {
+  max-width: 1400px; margin: 0 auto;
+  padding: 80px 40px;
+  position: relative;
+}
+.chapitre-title {
+  text-align: center; margin-bottom: 80px;
+  position: relative;
+}
+.chapitre-num {
+  font-family: 'Cormorant Unicase', serif;
+  font-size: 13px; letter-spacing: 6px;
+  color: var(--or-vieilli); text-transform: uppercase;
+}
+.chapitre-title h2 {
+  font-family: 'EB Garamond', serif;
+  font-size: 56px; font-weight: 500; margin: 15px 0;
+  color: var(--encre);
+  font-style: italic;
+}
+.chapitre-title h2::before, .chapitre-title h2::after {
+  content: '❦'; margin: 0 20px; color: var(--or-vieilli);
+  font-style: normal; font-size: 0.6em;
+  vertical-align: middle;
+}
+
+/* Layout livre à 3 colonnes */
+.folio {
+  display: grid;
+  grid-template-columns: 200px 1fr 200px;
+  gap: 40px;
+  margin-bottom: 60px;
+  align-items: start;
+}
+.marge {
+  font-family: 'Cormorant Unicase', serif;
+  font-size: 13px; color: var(--sepia);
+  line-height: 1.7; letter-spacing: 1px;
+  padding-top: 40px;
+}
+.marge.left { text-align: right; }
+.marge.right { text-align: left; }
+.marge .annotation {
+  padding: 15px 0;
+  border-top: 1px solid var(--sepia-clair);
+  opacity: 0; transform: translateY(20px);
+  transition: all 0.8s;
+}
+.marge .annotation.visible { opacity: 1; transform: translateY(0); }
+.marge .annotation:first-of-type { border-top: none; }
+.marge .annotation-num {
+  display: inline-block; width: 24px; height: 24px;
+  border: 1px solid var(--or-vieilli);
+  border-radius: 50%; text-align: center; line-height: 22px;
+  color: var(--encre-rouge); font-weight: 500;
+  font-family: 'EB Garamond', serif;
+  margin-bottom: 6px;
+}
+.marge .annotation em {
+  color: var(--encre-rouge); font-style: italic;
+}
+
+.texte-principal {
+  font-size: 20px; line-height: 1.9;
+  color: var(--encre); text-align: justify;
+  hyphens: auto;
+}
+.texte-principal p { margin-bottom: 25px; text-indent: 2em; }
+.texte-principal p:first-of-type { text-indent: 0; }
+.texte-principal p:first-of-type::first-letter {
+  font-family: 'UnifrakturCook', serif;
+  font-size: 100px; float: left; line-height: 0.85;
+  padding-right: 15px; padding-top: 12px;
+  color: var(--encre-rouge);
+  text-indent: 0;
+}
+.texte-principal strong {
+  font-weight: 600; color: var(--encre-rouge);
+  font-variant: small-caps; letter-spacing: 1px;
+}
+.texte-principal em { color: var(--sepia); }
+.texte-principal .rubric {
+  display: inline; font-family: 'Cormorant Unicase', serif;
+  font-size: 0.85em; letter-spacing: 3px;
+  color: var(--encre-rouge); text-transform: uppercase;
+  margin-right: 8px;
+}
+.texte-principal sup {
+  color: var(--or-vieilli);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.texte-principal sup:hover { color: var(--encre-rouge); }
+
+/* Enluminure */
+.enluminure {
+  margin: 60px auto; text-align: center;
+  color: var(--or-vieilli); font-size: 24px;
+  letter-spacing: 30px;
+}
+
+/* === ASSISTANT COMME DIALOGUE === */
+.consultation {
+  background: var(--parchemin);
+  padding: 100px 40px;
+  border-top: 1px double var(--sepia);
+  border-bottom: 1px double var(--sepia);
+  position: relative;
+}
+.dialogue {
+  max-width: 900px; margin: 60px auto 0;
+}
+.question-book {
+  background: var(--creme);
+  border: 1px solid var(--sepia);
+  padding: 30px 40px;
+  margin-bottom: 40px;
+  position: relative;
+  box-shadow: 4px 4px 0 var(--or-vieilli);
+}
+.question-book::before {
+  content: 'Question';
+  position: absolute; top: -12px; left: 30px;
+  background: var(--creme); padding: 0 10px;
+  font-family: 'Cormorant Unicase', serif;
+  font-size: 12px; letter-spacing: 4px;
+  color: var(--encre-rouge);
+}
+.question-book p {
+  font-size: 22px; font-style: italic;
+  color: var(--encre); font-family: 'EB Garamond', serif;
+}
+.reponse-book {
+  padding: 20px 40px;
+  font-size: 19px; line-height: 1.9;
+  color: var(--encre);
+}
+.reponse-book p:first-of-type::first-letter {
+  font-family: 'UnifrakturCook', serif;
+  font-size: 68px; float: left; line-height: 0.85;
+  padding-right: 12px; padding-top: 8px;
+  color: var(--encre-rouge);
+}
+.reponse-book p { margin-bottom: 20px; }
+.reponse-book strong { color: var(--encre-rouge); font-variant: small-caps; }
+.reponse-sources {
+  margin-top: 40px; text-align: center;
+  font-family: 'Cormorant Unicase', serif;
+  font-size: 13px; letter-spacing: 3px;
+  color: var(--sepia); text-transform: uppercase;
+}
+.reponse-sources .badge {
+  display: inline-block; margin: 5px 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--sepia);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.reponse-sources .badge:hover {
+  background: var(--encre-rouge); color: var(--creme);
+  border-color: var(--encre-rouge);
+}
+
+/* === TABLE DES MATIERES / RECHERCHE === */
+.table-matieres {
+  padding: 100px 40px;
+  max-width: 1000px; margin: 0 auto;
+}
+.recherche-frame {
+  max-width: 700px; margin: 60px auto 40px;
+  position: relative;
+}
+.recherche-frame input {
+  width: 100%; padding: 20px 30px;
+  background: var(--parchemin);
+  border: 1px solid var(--sepia);
+  color: var(--encre);
+  font-family: 'EB Garamond', serif;
+  font-size: 20px; font-style: italic;
+  outline: none;
+}
+.recherche-frame input::placeholder { color: var(--sepia-clair); }
+.recherche-frame input:focus {
+  border-color: var(--encre-rouge);
+  background: var(--creme);
+}
+
+.tdm-list { list-style: none; }
+.tdm-list li {
+  padding: 20px 0;
+  border-bottom: 1px dashed var(--sepia-clair);
+  display: grid; grid-template-columns: 60px 1fr auto auto;
+  gap: 25px; align-items: baseline;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.tdm-list li:hover {
+  background: var(--parchemin);
+  padding-left: 15px; padding-right: 15px;
+}
+.tdm-num {
+  font-family: 'Cormorant Unicase', serif;
+  color: var(--or-vieilli); font-size: 13px;
+  letter-spacing: 2px;
+}
+.tdm-titre { font-size: 20px; color: var(--encre); font-style: italic; }
+.tdm-titre strong { font-weight: 600; color: var(--encre-rouge); font-style: normal; font-variant: small-caps; letter-spacing: 1px; }
+.tdm-classe {
+  font-family: 'Cormorant Unicase', serif;
+  font-size: 11px; letter-spacing: 3px;
+  color: var(--sepia); text-transform: uppercase;
+}
+.tdm-dots {
+  flex: 1; text-align: right; color: var(--sepia-clair);
+  padding: 0 10px; letter-spacing: 4px;
+}
+
+/* === COLOPHON === */
+.colophon {
+  padding: 80px 40px; text-align: center;
+  background: var(--encre); color: var(--creme);
+  border-top: 2px double var(--or-vieilli);
+}
+.colophon .ornement { font-size: 32px; color: var(--or-vieilli); letter-spacing: 20px; }
+.colophon p {
+  font-family: 'Cormorant Unicase', serif;
+  font-size: 13px; letter-spacing: 4px;
+  text-transform: uppercase; margin: 20px 0;
+}
+.colophon em { color: var(--or-vieilli); font-style: italic; letter-spacing: 2px; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .folio { grid-template-columns: 1fr; }
+  .marge { display: none; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Institutio</div>
+  <nav>
+    <ul>
+      <li><a href="#chapitre">Chronique</a></li>
+      <li><a href="#consultation">Consultation</a></li>
+      <li><a href="#tdm">Table</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- INCIPIT -->
+<section class="incipit">
+  <div class="ornement-top">❦ ❦ ❦</div>
+  <div class="surtitre">Bibliothèque Numérique</div>
+  <h1><span class="initiale">L</span>e Codex des <em>Sept Royaumes</em></h1>
+  <div class="subtitre">Recueil des enseignements du mouvement, glosés en marge et enluminés à la manière d'un <em>manuscrit vivant</em>, depuis 1798 jusqu'à la Fin du Temps de Grâce.</div>
+  <div class="actions">
+    <a href="#tdm" class="btn btn-primary">Entrer dans le Codex</a>
+    <a href="#consultation" class="btn">Consulter</a>
+  </div>
+</section>
+
+<!-- CHAPITRE PRINCIPAL - LAYOUT LIVRE 3 COLONNES -->
+<section class="chapitre" id="chapitre">
+  <div class="chapitre-title">
+    <div class="chapitre-num">Chapitre XV</div>
+    <h2>Du Septième Royaume</h2>
+  </div>
+
+  <div class="folio">
+    <div class="marge left">
+      <div class="annotation">
+        <div class="annotation-num">1</div>
+        Sixième royaume : <em>1989 à 2020</em>, pouvoir décentralisé, mission de porter l'OIL.
+      </div>
+      <div class="annotation">
+        <div class="annotation-num">2</div>
+        Trump n°1 : <em>2016-2020</em>, dernier président du sixième.
+      </div>
+      <div class="annotation">
+        <div class="annotation-num">3</div>
+        Loi du Dimanche : union <em>Culture/État</em>, non Église/État.
+      </div>
+    </div>
+
+    <div class="texte-principal">
+      <p><span class="rubric">De la fin du sixième.</span> Trump n°1, au terme de son premier mandat (2016-2020), clôt le sixième royaume<sup>1</sup>. Le sixième s'est caractérisé par un pouvoir décentralisé et par la mission de porter l'<strong>Ordre International Libéral</strong>, né en 1989 à la chute du Mur<sup>2</sup>.</p>
+
+      <p><span class="rubric">De l'ouverture du septième.</span> Biden entre en fonction en 2021. Il est le premier président du septième royaume, dans sa phase initiale bonne, car <em>tout royaume commence bon avant de dériver</em>. Cette compréhension corrige la lecture antérieure qui plaçait Trump n°2 comme premier du septième. La bibliothèque de 2026 tranche.</p>
+
+      <p><span class="rubric">De la Loi du Dimanche.</span> Le <strong>18 juillet 2024</strong>, à la Convention Nationale Républicaine, la Loi du Dimanche est marquée<sup>3</sup>. Elle n'est pas une législation ecclésiastique mais l'union du <strong>pouvoir culturel</strong> et de l'appareil d'État. Le trône du septième commence à convoiter la Femme mauvaise. La fornication est annoncée mais non encore consommée.</p>
+
+      <p><span class="rubric">De la consommation.</span> Le <strong>20 janvier 2025</strong>, Trump n°2 prend possession du trône. La fornication est alors consommée. Trump n°2 incarne la Femme mauvaise qui commet fornication avec le trône du septième. MAGA, à travers le Projet 2025, devient l'instrument doctrinal du rejet officiel de l'OIL par le septième royaume.</p>
+    </div>
+
+    <div class="marge right">
+      <div class="annotation">
+        <div class="annotation-num">a</div>
+        Cf. <em>Apocalypse 17</em>, la Femme et la Bête écarlate.
+      </div>
+      <div class="annotation">
+        <div class="annotation-num">b</div>
+        <em>3 janvier 2026</em> : FTG pour la Ligne de l'Humanité.
+      </div>
+      <div class="annotation">
+        <div class="annotation-num">c</div>
+        Ce chapitre corrige la Fiche 15 v1 en Fiche 15 v2.0.
+      </div>
+    </div>
+  </div>
+
+  <div class="enluminure">❦ ⚜ ❦ ⚜ ❦</div>
+</section>
+
+<!-- CONSULTATION -->
+<section class="consultation" id="consultation">
+  <div class="chapitre-title">
+    <div class="chapitre-num">Consultatio</div>
+    <h2>Dialogue avec l'Institution</h2>
+  </div>
+
+  <div class="dialogue">
+    <div class="question-book">
+      <p>Qui est Biden dans le septième royaume et quel est le rôle de Trump n°2 ?</p>
+    </div>
+    <div class="reponse-book">
+      <p>Trump n°1 clôt le sixième royaume au terme de son premier mandat, en 2020. Biden ouvre le septième en 2021, dans sa phase initiale bonne, comme tout royaume à son commencement. Le sixième royaume était marqué par un pouvoir décentralisé et par la mission de porter l'<strong>Ordre International Libéral</strong> fondé en 1989.</p>
+      <p>Le 18 juillet 2024, à la Convention Nationale Républicaine, la <strong>Loi du Dimanche</strong> est marquée. Elle est une union Culture-État. Le trône du septième commence à convoiter la Femme mauvaise. La fornication est consommée le 20 janvier 2025, quand Trump n°2 prend possession du trône. Trump n°2 incarne la Femme mauvaise ; MAGA, à travers le Projet 2025, est l'instrument du rejet officiel de l'OIL par le septième royaume.</p>
+    </div>
+    <div class="reponse-sources">
+      Sources <br>
+      <span class="badge">Fiche 15 · Le Septième Royaume</span>
+      <span class="badge">Fiche 16 · OIL vs MAGA</span>
+      <span class="badge">Fiche 17 · FTG Humanité</span>
+    </div>
+  </div>
+</section>
+
+<!-- TABLE DES MATIERES -->
+<section class="table-matieres" id="tdm">
+  <div class="chapitre-title">
+    <div class="chapitre-num">Tabula</div>
+    <h2>Table des matières</h2>
+  </div>
+
+  <div class="recherche-frame">
+    <input type="text" placeholder="Chercher un chapitre, une glose, un royaume...">
+  </div>
+
+  <ol class="tdm-list">
+    <li>
+      <span class="tdm-num">Cap. XV</span>
+      <span class="tdm-titre"><strong>Fiche 15</strong> — Le Septième Royaume</span>
+      <span class="tdm-dots">. . . . . . . . . .</span>
+      <span class="tdm-classe">Fiche · 2026</span>
+    </li>
+    <li>
+      <span class="tdm-num">Cap. XVI</span>
+      <span class="tdm-titre"><strong>Fiche 16</strong> — OIL vs MAGA</span>
+      <span class="tdm-dots">. . . . . . . . . .</span>
+      <span class="tdm-classe">Fiche · 2026</span>
+    </li>
+    <li>
+      <span class="tdm-num">Cap. XVII</span>
+      <span class="tdm-titre"><strong>Fiche 17</strong> — Fin du Temps de Grâce pour l'Humanité</span>
+      <span class="tdm-dots">. . . . . . . . . .</span>
+      <span class="tdm-classe">Fiche · 2026</span>
+    </li>
+    <li>
+      <span class="tdm-num">Stud. XLII</span>
+      <span class="tdm-titre">Le Développement Du 7ème Royaume — 2ème Partie</span>
+      <span class="tdm-dots">. . . . . . . . . .</span>
+      <span class="tdm-classe">Étude</span>
+    </li>
+    <li>
+      <span class="tdm-num">Stud. XLIII</span>
+      <span class="tdm-titre">Trump Est La Femme — 2ème Partie</span>
+      <span class="tdm-dots">. . . . . . . . . .</span>
+      <span class="tdm-classe">Étude</span>
+    </li>
+    <li>
+      <span class="tdm-num">Stud. XLIV</span>
+      <span class="tdm-titre">Le Roi Du Nord Accède Au Pouvoir Mais Est Trahi</span>
+      <span class="tdm-dots">. . . . . . . . . .</span>
+      <span class="tdm-classe">Étude</span>
+    </li>
+  </ol>
+</section>
+
+<footer class="colophon">
+  <div class="ornement">❦ ⚜ ❦</div>
+  <p>Institutio · <em>Codex Numericus</em> · Anno MMXXVI</p>
+</footer>
+
+<script>
+// Scroll-driven pour les annotations en marge
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 100);
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.annotation').forEach(el => observer.observe(el));
+
+// Hover sur les sup pour highlight la glose correspondante
+document.querySelectorAll('sup').forEach(sup => {
+  sup.addEventListener('mouseenter', () => {
+    const num = sup.textContent.trim();
+    document.querySelectorAll('.annotation-num').forEach(a => {
+      if (a.textContent.trim() === num) {
+        a.parentElement.style.background = 'rgba(139,26,26,0.08)';
+        a.parentElement.style.transform = 'scale(1.03)';
+        a.parentElement.style.transition = 'all 0.3s';
+      }
+    });
+  });
+  sup.addEventListener('mouseleave', () => {
+    document.querySelectorAll('.annotation').forEach(a => {
+      a.style.background = '';
+      a.style.transform = '';
+    });
+  });
+});
+</script>
+
+</body>
+</html>

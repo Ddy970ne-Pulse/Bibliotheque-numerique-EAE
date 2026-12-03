@@ -1,0 +1,235 @@
+/**
+ * Editor of pairs "key = value" for the textareas.
+ */
+
+@media all {
+    .common-pairs-wrapper,
+    .common-pairs {
+        width: 100%;
+    }
+    .common-pairs > textarea {
+        width: 100%;
+        margin-bottom: 0.5em;
+    }
+    .common-pairs-actions > .common-pairs-toggle {
+        margin: 0 0 0 auto;
+    }
+    .common-pairs-rows {
+        margin-bottom: 0.5em;
+    }
+    .common-pairs-head,
+    .common-pairs-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        padding: 0.25em 0.5em 0.25em 0;
+        margin-bottom: 0.5em;
+        border: 1px solid #dfdfdf;
+        border-radius: 2px;
+        background: #fff;
+    }
+    .common-pairs-head {
+        font-size: 0.85em;
+        color: #676767;
+        padding-left: 0.5em;
+    }
+    .common-pairs-row.dragging {
+        opacity: 0.4;
+    }
+    .common-pairs-list:empty {
+        min-height: 1.5em;
+    }
+    .common-pairs-row .common-pairs-cell-handle {
+        flex: 0 0 12px;
+        align-self: stretch;
+        /* Cancel the padding of the row: the handle reaches its borders. */
+        margin: -0.25em 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        min-width: 0;
+        background-color: #f0f0f0;
+        border: 0;
+        border-right: 1px solid #dfdfdf;
+        border-radius: 0;
+        box-shadow: none;
+        color: inherit;
+        cursor: move;
+    }
+    .common-pairs-cell-handle:focus-visible {
+        outline: 2px solid #4a90d9;
+        outline-offset: -2px;
+    }
+    .common-pairs-head .common-pairs-cell-handle {
+        background: none;
+        border: none;
+        cursor: default;
+    }
+    .common-pairs-cell-handle::before {
+        font-size: 10px;
+        line-height: 1;
+    }
+    .common-pairs-cell-moves {
+        flex: 0 0 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .common-pairs-row .common-pairs-up,
+    .common-pairs-row .common-pairs-down {
+        padding: 0;
+        margin: 0;
+        min-height: 0;
+        min-width: 0;
+        width: 24px;
+        height: 24px;
+        line-height: 24px;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        color: #676767;
+        cursor: pointer;
+    }
+    .common-pairs-up:hover,
+    .common-pairs-down:hover,
+    .common-pairs-up:focus-visible,
+    .common-pairs-down:focus-visible {
+        color: #000;
+        background-color: rgba(0, 0, 0, 0.08);
+        border-radius: 3px;
+    }
+    .common-pairs-up:disabled,
+    .common-pairs-down:disabled {
+        opacity: 0.3;
+        cursor: default;
+        background: none;
+    }
+    .common-pairs-up::before,
+    .common-pairs-down::before {
+        font-size: 11px;
+        line-height: inherit;
+    }
+    .common-pairs-cell-key {
+        flex: 1 1 40%;
+        min-width: 0;
+    }
+    .common-pairs-cell-value {
+        flex: 1 1 60%;
+        min-width: 0;
+    }
+    .common-pairs-cell-remove {
+        flex: 0 0 1.5em;
+    }
+    .common-pairs-row {
+        & input {
+            width: 100%;
+            margin: 0;
+            &[readonly] {
+                background: #f7f7f7;
+            }
+        }
+    }
+
+    .common-pairs-element {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        min-width: 0;
+        & .asset-form-element,
+        & .query-form-element {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            min-width: 0;
+            flex: 1 1 auto;
+            line-height: normal;
+        }
+        & .selected-asset {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        & .selected-asset-image {
+            width: 2.5em;
+            height: 2.5em;
+            object-fit: contain;
+            background: #f7f7f7;
+        }
+        & .selected-asset-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
+        }
+        & .asset-form-select,
+        & .asset-form-clear {
+            flex: 0 0 auto;
+            margin: 0;
+            padding: 0.25em 0.5em;
+            font-size: 0.9em;
+        }
+    }
+    .common-pairs-remove {
+        background: none;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+        min-height: 0;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #a91919;
+        font-size: 0.85em;
+        cursor: pointer;
+        &:hover,
+        &:focus-visible {
+            color: #e11717;
+            background-color: rgba(169, 25, 25, 0.08);
+            border-radius: 3px;
+        }
+    }
+    .common-pairs-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5em;
+        margin-bottom: 0.5em;
+    }
+    .common-pairs-picker {
+        flex: 1 1 auto;
+        width: auto;
+        max-width: 60%;
+        margin: 0;
+    }
+    .common-pairs-add {
+        margin: 0;
+    }
+    .common-pairs-notice {
+        color: #a91919;
+        font-size: 0.85em;
+    }
+}
+
+.field {
+    & .field-meta[hidden],
+    & label[hidden] {
+        display: none;
+    }
+
+    &.common-pairs-field-note > .inputs {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+.common-pairs-note {
+    margin: 0 0 0.5em;
+    color: #676767;
+    font-size: 0.9em;
+}

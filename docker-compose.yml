@@ -54,9 +54,25 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       # Lus par le module AiLibrarian (voir modules/AiLibrarian).
+      # --- Fournisseurs LLM ---
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL}
+      ANTHROPIC_MODEL_HAIKU: "${ANTHROPIC_MODEL_HAIKU:-claude-haiku-4-5-20251001}"
       VOYAGE_API_KEY: ${VOYAGE_API_KEY}
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROQ_MODEL: "${GROQ_MODEL:-openai/gpt-oss-120b}"
+      GROQ_MODEL_COLLEGE: "${GROQ_MODEL_COLLEGE:-llama-3.3-70b-versatile}"
+      GOOGLE_API_KEY: "${GOOGLE_API_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL_PRO: "${GEMINI_MODEL_PRO:-gemini-2.5-pro}"
+      GEMINI_MODEL_FLASH: "${GEMINI_MODEL_FLASH:-gemini-2.5-flash}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      OPENROUTER_MODEL_COMPOSEUR: "${OPENROUTER_MODEL_COMPOSEUR:-deepseek/deepseek-chat-v3}"
+      OPENROUTER_MODEL_COLLEGE: "${OPENROUTER_MODEL_COLLEGE:-meta-llama/llama-3.3-70b-instruct}"
+      # --- Routage LlmRouter (V2.0.5) ---
+      LLM_ORDER_COMPOSEUR: "${LLM_ORDER_COMPOSEUR:-}"
+      LLM_ORDER_COLLEGE: "${LLM_ORDER_COLLEGE:-}"
+      LLM_ORDER_ANALYZER: "${LLM_ORDER_ANALYZER:-}"
       # Connexion à Postgres/pgvector pour la recherche vectorielle.
       VECTORS_HOST: vectors
       VECTORS_PORT: 5432
@@ -69,10 +85,34 @@ services:
       - omeka_files:/var/www/html/files
       - omeka_config:/var/www/html/config
       - omeka_logs:/var/www/html/logs
-      # Module personnalisé monté en direct depuis le dépôt : toute
-      # modification du code du module est visible immédiatement, sans
-      # reconstruire l'image.
+      # Modules montés en direct depuis le dépôt : toute modification du
+      # code des modules est visible immédiatement, sans reconstruire
+      # l'image. Utile pour développer AiLibrarian et pour héberger les
+      # modules tiers (Common, Log, BulkImport) sans les intégrer à
+      # l'image de base.
       - ./modules/AiLibrarian:/var/www/html/modules/AiLibrarian
+      - ./modules/Common:/var/www/html/modules/Common
+      - ./modules/Log:/var/www/html/modules/Log
+      - ./modules/Mapper:/var/www/html/modules/Mapper
+      - ./modules/BulkImport:/var/www/html/modules/BulkImport
+      # Modules Omeka officiels utilisés (persisté hors image de base
+      # pour survivre aux docker compose up -d --force-recreate).
+      - ./modules/CSVImport:/var/www/html/modules/CSVImport
+      # Thème custom monté en direct depuis le dépôt : toute modif du
+      # CSS, JS ou template .phtml est visible immédiatement, sans
+      # reconstruire l'image. Même logique que les modules montés
+      # au-dessus.
+      - ./themes/theinstitution:/var/www/html/themes/theinstitution
+      # Dossier local des fiches doctrinales imprimables. Monté en
+      # lecture seule pour que Bulk Import puisse ingérer les DOCX
+      # directement, sans upload manuel via l'admin. Chemin dédié
+      # /import/ pour ne pas entrer en conflit avec le volume
+      # nommé omeka_files monté sur /var/www/html/files.
+      - ./fiches_import:/import:ro
+      # Google Drive Eden à Eden : donne accès lecture aux dossiers
+      # Etudes/Transcriptions_EAE/ et aux CSV de nouveautés pour les
+      # scripts d'import depuis edenaeden.org.
+      - "D:/Google Drive/Eden A Eden:/gdrive:ro"
 
 volumes:
   omeka_db:

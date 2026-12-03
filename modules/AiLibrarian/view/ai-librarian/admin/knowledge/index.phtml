@@ -1,0 +1,457 @@
+<?php
+/**
+ * Dashboard V1.5 Living Doctrine Agent.
+ * Variables : $stats, $categories, $orphanCorrections
+ */
+$this->htmlElement('body')->appendAttribute('class', 'ai-librarian-knowledge');
+$this->headTitle('Doctrine vivante');
+$baseUrl = $this->url('admin/ai-librarian/knowledge');
+?>
+<style>
+.dk-wrap { max-width: 100%; padding: 12px; }
+.dk-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.dk-header h2 { margin: 0; }
+.dk-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.dk-card { padding: 10px 12px; background: #f7f7fa; border: 1px solid #e0e0e6; border-radius: 6px; }
+.dk-card h4 { margin: 0 0 6px 0; font-size: 12px; text-transform: uppercase; color: #555; letter-spacing: .5px; }
+.dk-card .num { font-size: 24px; font-weight: 600; color: #222; }
+.dk-card .sub { font-size: 11px; color: #777; }
+.dk-tabs { display: flex; gap: 4px; border-bottom: 2px solid #e0e0e6; margin-bottom: 12px; }
+.dk-tab { padding: 8px 14px; cursor: pointer; border: none; background: none; font-size: 14px; color: #555; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.dk-tab.active { color: #1a5fbc; border-bottom-color: #1a5fbc; font-weight: 600; }
+.dk-filters { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.dk-filters input, .dk-filters select { padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
+.dk-filters input[type=text] { flex: 1; min-width: 200px; }
+.dk-batch { display: flex; gap: 6px; margin-left: auto; }
+.dk-batch button { padding: 4px 10px; font-size: 12px; cursor: pointer; border: 1px solid #ccc; background: #fff; border-radius: 3px; }
+.dk-batch button:hover { background: #f0f0f0; }
+.dk-batch .btn-validate { border-color: #4caf50; color: #2e7d32; }
+.dk-batch .btn-reject { border-color: #f44336; color: #c62828; }
+.dk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dk-table th, .dk-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid #eaeaef; vertical-align: top; }
+.dk-table th { background: #f0f0f4; font-weight: 600; font-size: 12px; text-transform: uppercase; color: #555; letter-spacing: .5px; }
+.dk-table tr:hover { background: #fafbff; }
+.dk-status { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.dk-status.draft { background: #ffe0b2; color: #6d4400; }
+.dk-status.pending { background: #bbdefb; color: #0d47a1; }
+.dk-status.validated { background: #c8e6c9; color: #1b5e20; }
+.dk-status.rejected { background: #ffcdd2; color: #b71c1c; }
+.dk-cat { padding: 1px 6px; background: #ede7f6; color: #4527a0; border-radius: 3px; font-size: 11px; }
+.dk-conv { display: inline-block; padding: 1px 6px; background: #e3f2fd; color: #0277bd; border-radius: 3px; font-weight: 600; font-size: 11px; }
+.dk-actions { display: flex; gap: 4px; }
+.dk-actions button { padding: 2px 6px; font-size: 11px; cursor: pointer; border: 1px solid #ccc; background: #fff; border-radius: 3px; }
+.dk-actions .btn-v { color: #2e7d32; }
+.dk-actions .btn-r { color: #c62828; }
+.dk-actions .btn-d { color: #757575; }
+.dk-loading { padding: 20px; text-align: center; color: #999; }
+.dk-pager { margin-top: 12px; text-align: center; font-size: 12px; color: #555; }
+.dk-pager button { padding: 4px 12px; margin: 0 4px; cursor: pointer; border: 1px solid #ccc; background: #fff; border-radius: 3px; }
+.dk-editable { cursor: pointer; padding: 2px; border-radius: 2px; }
+.dk-editable:hover { background: #fffde7; }
+.dk-editable.editing { background: #fff; }
+.dk-editable input, .dk-editable textarea { width: 100%; padding: 2px 4px; border: 1px solid #1a5fbc; border-radius: 2px; font-size: 13px; }
+.dk-orphan { background: #fff9c4; border: 1px solid #fbc02d; border-radius: 6px; padding: 12px; margin-bottom: 12px; }
+.dk-orphan h4 { margin: 0 0 8px 0; color: #6d4c00; }
+.dk-orphan .hint { font-size: 12px; color: #6d4c00; margin-bottom: 10px; font-style: italic; }
+.dk-orphan .item { margin-bottom: 10px; padding: 10px; background: #fff; border-radius: 4px; }
+.dk-orphan .stmt { font-weight: 500; margin-bottom: 6px; }
+.dk-orphan .src { font-size: 11px; color: #777; margin-bottom: 6px; }
+.dk-orphan .src .note { font-style: italic; }
+.dk-orphan .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.dk-orphan .actions button { padding: 4px 10px; font-size: 12px; cursor: pointer; border-radius: 3px; }
+.dk-orphan .btn-val { border: 1px solid #4caf50; background: #e8f5e9; color: #1b5e20; }
+.dk-orphan .btn-link { border: 1px solid #fbc02d; background: #fffde7; color: #6d4c00; }
+.dk-orphan .btn-sim { border: 1px solid #90caf9; background: #e3f2fd; color: #0d47a1; }
+.dk-orphan .btn-rej { border: 1px solid #ef9a9a; background: #ffebee; color: #b71c1c; }
+.dk-orphan .similar-panel { margin-top: 8px; padding: 8px; background: #f0f4ff; border-radius: 4px; font-size: 12px; display: none; }
+.dk-orphan .similar-panel.show { display: block; }
+.dk-orphan .similar-item { padding: 4px 6px; border-bottom: 1px dotted #ccd; }
+.dk-orphan .similar-item:last-child { border-bottom: none; }
+.dk-modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; z-index: 9999; }
+.dk-modal.show { display: flex; }
+.dk-modal-inner { background: #fff; padding: 16px; border-radius: 8px; max-width: 700px; width: 90%; max-height: 80vh; overflow: auto; }
+.dk-candidate { padding: 8px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 6px; cursor: pointer; }
+.dk-candidate:hover { background: #f0f4ff; border-color: #1a5fbc; }
+</style>
+
+<div class="dk-wrap">
+    <div class="dk-header">
+        <h2>Doctrine vivante</h2>
+        <div>
+            <a href="<?= $this->url('admin/ai-librarian') ?>">&larr; Retour AI Librarian</a>
+        </div>
+    </div>
+
+    <div class="dk-stats">
+        <div class="dk-card">
+            <h4>Concepts</h4>
+            <div class="num"><?= $stats['concept']['total'] ?></div>
+            <div class="sub">
+                <?= $stats['concept']['draft'] ?> draft &middot;
+                <?= $stats['concept']['validated'] ?> valides
+            </div>
+        </div>
+        <div class="dk-card">
+            <h4>Affirmations</h4>
+            <div class="num"><?= $stats['knowledge']['total'] ?></div>
+            <div class="sub">
+                <?= $stats['knowledge']['draft'] ?> draft &middot;
+                <?= $stats['knowledge']['validated'] ?> valides
+            </div>
+        </div>
+        <div class="dk-card">
+            <h4>Relations</h4>
+            <div class="num"><?= $stats['relation']['total'] ?></div>
+            <div class="sub">
+                <?= $stats['relation']['draft'] ?> draft &middot;
+                <?= $stats['relation']['validated'] ?> valides
+            </div>
+        </div>
+        <div class="dk-card">
+            <h4>Items analyses</h4>
+            <div class="num"><?= $stats['items_analyzed'] ?></div>
+            <div class="sub">extraction_log</div>
+        </div>
+    </div>
+
+    <?php if ($orphanCorrections > 0): ?>
+    <div class="dk-orphan">
+        <h4>&#9888; <?= $orphanCorrections ?> affirmation(s) classee(s) "correction" a examiner</h4>
+        <div class="hint">
+            Le chainage avec une ancienne affirmation est OPTIONNEL. Une correction peut etre :
+            (A) une vraie revision doctrinale a chainer, ou (B) une affirmation normale a valider telle quelle.
+            Utilise "Voir similaires" pour verifier la convergence, "Valider" pour accepter sans chainer,
+            ou "Chercher a chainer" seulement si tu identifies clairement une ancienne affirmation a remplacer.
+        </div>
+        <div id="orphanList" class="dk-loading">Chargement...</div>
+    </div>
+    <?php endif; ?>
+
+    <div class="dk-tabs">
+        <button class="dk-tab active" data-entity="knowledge">Affirmations (<?= $stats['knowledge']['total'] ?>)</button>
+        <button class="dk-tab" data-entity="concept">Concepts (<?= $stats['concept']['total'] ?>)</button>
+        <button class="dk-tab" data-entity="relation">Relations (<?= $stats['relation']['total'] ?>)</button>
+    </div>
+
+    <div class="dk-filters">
+        <select id="filterStatus">
+            <option value="">Tous statuts</option>
+            <option value="draft" selected>Draft</option>
+            <option value="pending">Pending</option>
+            <option value="validated">Validated</option>
+            <option value="rejected">Rejected</option>
+        </select>
+        <select id="filterCategory" style="display:none">
+            <option value="">Toutes categories</option>
+            <?php foreach ($categories as $c): ?>
+                <option value="<?= $this->escapeHtmlAttr($c['category']) ?>">
+                    <?= $this->escapeHtml($c['category']) ?> (<?= $c['nb'] ?>)
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <input type="text" id="filterQ" placeholder="Recherche full-text..." />
+        <div class="dk-batch">
+            <button class="btn-validate" onclick="batchAction('validated')">&#10003; Valider selection</button>
+            <button class="btn-reject" onclick="batchAction('rejected')">&#10007; Rejeter selection</button>
+            <button onclick="batchAction('delete')">Supprimer</button>
+        </div>
+    </div>
+
+    <div id="tableContainer" class="dk-loading">Chargement...</div>
+    <div class="dk-pager" id="pager"></div>
+</div>
+
+<!-- Modal chainage correction -->
+<div class="dk-modal" id="linkModal">
+    <div class="dk-modal-inner">
+        <h3>Chainer une correction</h3>
+        <p>Correction : <strong id="linkCorrectionStmt"></strong></p>
+        <p><em>Cherche l'affirmation ANTERIEURE que cette correction remplace :</em></p>
+        <input type="text" id="linkSearch" placeholder="Recherche..." style="width: 100%; padding: 6px;" />
+        <div id="linkCandidates" style="margin-top: 10px;"></div>
+        <div style="margin-top: 12px; text-align: right;">
+            <button onclick="document.getElementById('linkModal').classList.remove('show')">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const BASE = <?= json_encode($baseUrl) ?>;
+let currentEntity = 'knowledge';
+let currentPage = 1;
+let currentRows = [];
+
+function el(id) { return document.getElementById(id); }
+
+// Onglets
+document.querySelectorAll('.dk-tab').forEach(t => {
+    t.addEventListener('click', () => {
+        document.querySelectorAll('.dk-tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        currentEntity = t.dataset.entity;
+        currentPage = 1;
+        el('filterCategory').style.display = currentEntity === 'knowledge' ? '' : 'none';
+        loadList();
+    });
+});
+
+// Filtres
+['filterStatus', 'filterCategory'].forEach(id => {
+    el(id).addEventListener('change', () => { currentPage = 1; loadList(); });
+});
+let searchTimer;
+el('filterQ').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { currentPage = 1; loadList(); }, 400);
+});
+
+async function loadList() {
+    const params = new URLSearchParams({
+        entity: currentEntity,
+        status: el('filterStatus').value,
+        category: el('filterCategory').value,
+        q: el('filterQ').value,
+        page: currentPage,
+    });
+    el('tableContainer').innerHTML = '<div class="dk-loading">Chargement...</div>';
+    const res = await fetch(BASE + '/list?' + params);
+    const data = await res.json();
+    currentRows = data.rows;
+    renderTable(data);
+}
+
+function renderTable(data) {
+    if (!data.rows.length) {
+        el('tableContainer').innerHTML = '<div class="dk-loading">Aucun resultat</div>';
+        el('pager').innerHTML = '';
+        return;
+    }
+    let html = '<table class="dk-table"><thead><tr>';
+    html += '<th style="width:24px"><input type="checkbox" onchange="toggleAll(this)"></th>';
+    if (currentEntity === 'knowledge') {
+        html += '<th>Affirmation</th><th>Categorie</th><th>Conv.</th><th>Statut</th><th>Actions</th>';
+    } else if (currentEntity === 'concept') {
+        html += '<th>Nom</th><th>Type</th><th>Description</th><th>Mentions</th><th>Statut</th><th>Actions</th>';
+    } else {
+        html += '<th>Sujet</th><th>Predicat</th><th>Objet</th><th>Statut</th><th>Actions</th>';
+    }
+    html += '</tr></thead><tbody>';
+    for (const r of data.rows) {
+        html += `<tr data-id="${r.id}">`;
+        html += `<td><input type="checkbox" class="row-check" value="${r.id}"></td>`;
+        if (currentEntity === 'knowledge') {
+            html += `<td><span class="dk-editable" data-field="statement">${esc(r.statement)}</span>${r.is_current==0 ? ' <em>(obsolete)</em>' : ''}${r.corrects_id ? ' <small>&larr; corrige #'+r.corrects_id+'</small>' : ''}</td>`;
+            html += `<td><span class="dk-editable dk-cat" data-field="category">${esc(r.category)}</span></td>`;
+            html += `<td><span class="dk-conv">${r.convergence_count}</span></td>`;
+        } else if (currentEntity === 'concept') {
+            html += `<td><span class="dk-editable" data-field="name"><strong>${esc(r.name)}</strong></span></td>`;
+            html += `<td><span class="dk-editable" data-field="type">${esc(r.type)}</span></td>`;
+            html += `<td><span class="dk-editable" data-field="description">${esc(r.description || '')}</span></td>`;
+            html += `<td>${r.mention_count}</td>`;
+        } else {
+            html += `<td>#${r.subject_concept_id || '-'}</td>`;
+            html += `<td><span class="dk-editable" data-field="predicate">${esc(r.predicate)}</span></td>`;
+            html += `<td>${r.object_concept_id ? '#'+r.object_concept_id : '<span class="dk-editable" data-field="object_literal">'+esc(r.object_literal||'')+'</span>'}</td>`;
+        }
+        html += `<td><span class="dk-status ${r.status}">${r.status}</span></td>`;
+        html += `<td class="dk-actions">
+            <button class="btn-v" onclick="updateOne(${r.id}, 'validated')" title="Valider">&#10003;</button>
+            <button class="btn-r" onclick="updateOne(${r.id}, 'rejected')" title="Rejeter">&#10007;</button>
+            <button class="btn-d" onclick="deleteOne(${r.id})" title="Supprimer">&#128465;</button>
+        </td>`;
+        html += '</tr>';
+    }
+    html += '</tbody></table>';
+    el('tableContainer').innerHTML = html;
+    attachEditables();
+
+    // Pager
+    const nbPages = Math.ceil(data.total / data.perPage);
+    el('pager').innerHTML = nbPages > 1
+        ? `<button onclick="prevPage()" ${data.page<=1?'disabled':''}>&larr;</button>
+           Page ${data.page} / ${nbPages} (${data.total} total)
+           <button onclick="nextPage()" ${data.page>=nbPages?'disabled':''}>&rarr;</button>`
+        : `${data.total} resultat(s)`;
+}
+
+function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+}
+
+function toggleAll(cb) {
+    document.querySelectorAll('.row-check').forEach(c => c.checked = cb.checked);
+}
+function getSelectedIds() {
+    return [...document.querySelectorAll('.row-check:checked')].map(c => parseInt(c.value));
+}
+
+async function updateOne(id, status) {
+    await postForm('/update-status', { entity: currentEntity, ids: [id], status });
+    loadList();
+}
+async function deleteOne(id) {
+    if (!confirm('Supprimer definitivement l\'element #' + id + ' ?')) return;
+    await postForm('/delete', { entity: currentEntity, ids: [id] });
+    loadList();
+}
+async function batchAction(action) {
+    const ids = getSelectedIds();
+    if (!ids.length) { alert('Aucune ligne selectionnee'); return; }
+    if (action === 'delete') {
+        if (!confirm('Supprimer definitivement ' + ids.length + ' element(s) ?')) return;
+        await postForm('/delete', { entity: currentEntity, ids });
+    } else {
+        await postForm('/update-status', { entity: currentEntity, ids, status: action });
+    }
+    loadList();
+}
+async function postForm(path, data) {
+    const body = new URLSearchParams();
+    for (const [k, v] of Object.entries(data)) {
+        if (Array.isArray(v)) v.forEach(x => body.append(k + '[]', x));
+        else body.append(k, v);
+    }
+    const res = await fetch(BASE + path, { method: 'POST', body });
+    return res.json();
+}
+
+function attachEditables() {
+    document.querySelectorAll('.dk-editable').forEach(span => {
+        span.addEventListener('click', () => startEdit(span));
+    });
+}
+function startEdit(span) {
+    if (span.classList.contains('editing')) return;
+    const id = span.closest('tr').dataset.id;
+    const field = span.dataset.field;
+    const oldVal = span.textContent;
+    const isLong = oldVal.length > 60;
+    span.classList.add('editing');
+    span.innerHTML = isLong
+        ? `<textarea rows="3">${esc(oldVal)}</textarea>`
+        : `<input type="text" value="${esc(oldVal)}">`;
+    const input = span.querySelector('input, textarea');
+    input.focus();
+    input.select();
+    input.addEventListener('blur', async () => {
+        const newVal = input.value;
+        if (newVal !== oldVal) {
+            await postForm('/edit', { entity: currentEntity, id, field, value: newVal });
+        }
+        span.classList.remove('editing');
+        span.textContent = newVal;
+    });
+    input.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { input.value = oldVal; input.blur(); }
+        if (e.key === 'Enter' && !isLong) input.blur();
+    });
+}
+
+function prevPage() { if (currentPage > 1) { currentPage--; loadList(); } }
+function nextPage() { currentPage++; loadList(); }
+
+// Orphan corrections
+async function loadOrphans() {
+    const container = el('orphanList');
+    if (!container) return;
+    const res = await fetch(BASE + '/orphan-corrections');
+    const data = await res.json();
+    if (!data.rows.length) {
+        container.innerHTML = '<em>Aucune orpheline.</em>';
+        return;
+    }
+    let html = '';
+    for (const r of data.rows) {
+        const srcItems = (r.sources || []).map(s => s.item_id ? '#'+s.item_id : '').filter(Boolean).join(', ');
+        const note = (r.sources || []).map(s => s.note).filter(Boolean).join(' | ');
+        html += `<div class="item" id="orph-${r.id}">
+            <div class="stmt">${esc(r.statement)}</div>
+            <div class="src">
+                ${srcItems ? 'Source(s) : ' + esc(srcItems) : ''}
+                ${note ? ' &middot; <span class="note">Raison Haiku : ' + esc(note) + '</span>' : ''}
+                &middot; Statut : <strong>${esc(r.status)}</strong>
+            </div>
+            <div class="actions">
+                <button class="btn-val" onclick="validateOrphan(${r.id})">&#10003; Valider (sans chainer)</button>
+                <button class="btn-sim" onclick="toggleSimilar(${r.id})">Voir similaires</button>
+                <button class="btn-link" onclick='openLinkModal(${r.id}, ${JSON.stringify(r.statement)})'>Chercher a chainer</button>
+                <button class="btn-rej" onclick="rejectOrphan(${r.id})">&#10007; Rejeter</button>
+            </div>
+            <div class="similar-panel" id="sim-${r.id}"></div>
+        </div>`;
+    }
+    container.innerHTML = html;
+}
+
+async function validateOrphan(id) {
+    await postForm('/update-status', { entity: 'knowledge', ids: [id], status: 'validated' });
+    loadOrphans();
+    loadList();
+}
+async function rejectOrphan(id) {
+    if (!confirm('Rejeter cette correction ?')) return;
+    await postForm('/update-status', { entity: 'knowledge', ids: [id], status: 'rejected' });
+    loadOrphans();
+    loadList();
+}
+async function toggleSimilar(id) {
+    const panel = el('sim-' + id);
+    if (panel.classList.contains('show')) { panel.classList.remove('show'); return; }
+    panel.classList.add('show');
+    panel.innerHTML = 'Chargement...';
+    const res = await fetch(BASE + '/similar?id=' + id);
+    const data = await res.json();
+    if (!data.rows.length) { panel.innerHTML = '<em>Aucune affirmation similaire en base.</em>'; return; }
+    let html = '<strong>Affirmations similaires trouvees :</strong>';
+    for (const r of data.rows) {
+        html += `<div class="similar-item">
+            <div>${esc(r.statement)}</div>
+            <small>#${r.id} &middot; ${esc(r.category)} &middot; ${esc(r.status)} &middot; conv=${r.convergence_count} &middot; ${r.is_current==1?'actif':'obsolete'}</small>
+        </div>`;
+    }
+    panel.innerHTML = html;
+}
+
+let currentCorrectionId = null;
+function openLinkModal(correctionId, stmt) {
+    currentCorrectionId = correctionId;
+    el('linkCorrectionStmt').textContent = stmt;
+    el('linkSearch').value = stmt.split(' ').slice(0, 4).join(' ');
+    el('linkCandidates').innerHTML = '';
+    el('linkModal').classList.add('show');
+    searchCandidates();
+}
+let linkTimer;
+document.addEventListener('DOMContentLoaded', () => {
+    el('linkSearch').addEventListener('input', () => {
+        clearTimeout(linkTimer);
+        linkTimer = setTimeout(searchCandidates, 300);
+    });
+});
+async function searchCandidates() {
+    const q = el('linkSearch').value.trim();
+    if (q.length < 3) { el('linkCandidates').innerHTML = '<em>Tapez au moins 3 caracteres</em>'; return; }
+    const res = await fetch(BASE + '/find-candidates?q=' + encodeURIComponent(q));
+    const data = await res.json();
+    if (!data.rows.length) { el('linkCandidates').innerHTML = '<em>Aucun candidat</em>'; return; }
+    let html = '';
+    for (const r of data.rows) {
+        html += `<div class="dk-candidate" onclick="linkCorrection(${r.id})">
+            <div>${esc(r.statement)}</div>
+            <small>#${r.id} &middot; ${esc(r.category)} &middot; conv=${r.convergence_count} &middot; ${r.is_current==1?'actif':'obsolete'}</small>
+        </div>`;
+    }
+    el('linkCandidates').innerHTML = html;
+}
+async function linkCorrection(oldId) {
+    if (!confirm('Confirmer : la correction remplace l\'affirmation #' + oldId + ' ?')) return;
+    await postForm('/link-correction', { correction_id: currentCorrectionId, old_id: oldId });
+    el('linkModal').classList.remove('show');
+    loadOrphans();
+    loadList();
+}
+
+// Init
+loadList();
+loadOrphans();
+</script>

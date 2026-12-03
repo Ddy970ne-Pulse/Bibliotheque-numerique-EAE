@@ -1,0 +1,194 @@
+#!/usr/bin/env php
+<?php
+/**
+ * CLI tool to install external assets for packages.
+ *
+ * For packages installed via git clone, external assets (js, css, etc.) defined
+ * in composer.json are not downloaded automatically by Composer. This script
+ * reads the package composer.json and downloads the assets.
+ *
+ * Note: Packages installed via `composer require` have their assets downloaded
+ * automatically by the daniel-km/external-assets Composer plugin.
+ *
+ * Usage:
+ *   php bin/external-assets /path/to/package
+ *
+ * Examples:
+ *   php bin/external-assets /var/www/project/modules/MyModule
+ *   php bin/external-assets --force /var/www/project/modules/MyModule
+ *
+ * Options:
+ *   --force     Re-download even if assets already exist
+ *   --help      Show this help message
+ */
+
+declare(strict_types=1);
+
+namespace Sempia\ExternalAssets;
+
+// Handle autoload - try different locations for standalone usage
+$autoloadPaths = [
+    __DIR__ . '/../vendor/autoload.php',        // Installed via composer as standalone
+    __DIR__ . '/../../../autoload.php',          // Installed as a dependency
+];
+
+$autoloaded = false;
+foreach ($autoloadPaths as $autoloadPath) {
+    if (file_exists($autoloadPath)) {
+        require $autoloadPath;
+        $autoloaded = true;
+        break;
+    }
+}
+
+if (!$autoloaded) {
+    // The installer uses no composer class, so the command stays standalone.
+    require_once __DIR__ . '/../src/AssetInstaller.php';
+}
+
+// Parse arguments
+$args = array_slice($argv, 1);
+$force = false;
+$help = false;
+$paths = [];
+
+foreach ($args as $arg) {
+    if ($arg === '--force') {
+        $force = true;
+    } elseif ($arg === '--help' || $arg === '-h') {
+        $help = true;
+    } elseif (strpos($arg, '--') !== 0) {
+        $paths[] = $arg;
+    }
+}
+
+if ($help || empty($paths)) {
+    echo <<<HELP
+External Assets Installer
+
+Install external assets (JS, CSS, etc.) defined in a package's composer.json
+"extra.external-assets" section.
+
+Usage:
+  php bin/external-assets [options] <path> [<path2> ...]
+
+Arguments:
+  path              Path to package directory
+
+Options:
+  --force           Re-download even if assets already exist
+  --help, -h        Show this help message
+
+Examples:
+  php bin/external-assets /var/www/project/modules/MyModule
+  php bin/external-assets --force /var/www/project/modules/Common
+
+The script reads each directory's composer.json and downloads the assets
+defined in the "extra.external-assets" section:
+
+  "extra": {
+      "external-assets": {
+          "asset/vendor/lib/file.min.js": "https://example.com/file.min.js",
+          "asset/vendor/lib/": "https://example.com/archive.zip"
+      }
+  }
+
+
+HELP;
+    exit($help ? 0 : 1);
+}
+
+// The installer downloads with the stream wrapper of php and prints to the
+// console, so the command needs neither composer nor its config.
+$installer = new class ($force) extends AssetInstaller {
+    /** @var bool */
+    private $force;
+
+    public function __construct(bool $force)
+    {
+        $this->force = $force;
+    }
+
+    /**
+     * Install the assets of the package of a directory.
+     *
+     * @return ?bool Null when the directory holds no asset to install, else
+     * false when at least one asset failed.
+     */
+    public function installPath(string $path): ?bool
+    {
+        $composerJson = $path . '/composer.json';
+        if (!file_exists($composerJson)) {
+            $this->log('warning', "No composer.json found in $path");
+            return null;
+        }
+
+        $json = json_decode((string) file_get_contents($composerJson), true);
+        if (empty($json['extra']['external-assets'])) {
+            $this->log('info', 'No external-assets defined in ' . basename($path));
+            return null;
+        }
+
+        echo 'Processing ' . basename($path) . "...\n";
+
+        return $this->installAssets(
+            $json['extra']['external-assets'],
+            $path,
+            basename($path),
+            $this->force
+        );
+    }
+
+    protected function fetch(string $url, string $destFile): void
+    {
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'GET',
+                'header' => "User-Agent: external-assets/1.0\r\n",
+                'follow_location' => true,
+                'timeout' => 60,
+            ],
+            'ssl' => [
+                'verify_peer' => true,
+                'verify_peer_name' => true,
+            ],
+        ]);
+
+        $content = @file_get_contents($url, false, $context);
+        if ($content === false) {
+            throw new \RuntimeException('Failed to download: ' . $url);
+        }
+        file_put_contents($destFile, $content);
+    }
+
+    protected function log(string $level, string $message): void
+    {
+        if ($level === 'error') {
+            fwrite(STDERR, "[ERROR] $message\n");
+            return;
+        }
+        echo '[' . strtoupper($level) . "] $message\n";
+    }
+};
+
+$totalInstalled = 0;
+$totalFailed = 0;
+
+foreach ($paths as $path) {
+    $real = realpath($path);
+    if (!$real || !is_dir($real)) {
+        fwrite(STDERR, "Error: '$path' is not a valid directory.\n");
+        $totalFailed++;
+        continue;
+    }
+
+    $result = $installer->installPath($real);
+    if ($result === null) {
+        continue;
+    }
+    $result ? $totalInstalled++ : $totalFailed++;
+}
+
+echo "\nDone. Processed: $totalInstalled, Failed: $totalFailed\n";
+
+exit($totalFailed > 0 ? 1 : 0);

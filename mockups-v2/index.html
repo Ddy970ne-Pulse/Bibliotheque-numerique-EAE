@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refonte publique — 3 pistes</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #0d0f14; color: #eae4d3;
+  padding: 60px 40px; min-height: 100vh;
+}
+.wrap { max-width: 1400px; margin: 0 auto; }
+h1 {
+  font-family: 'Fraunces', serif; font-size: 56px;
+  font-weight: 500; margin-bottom: 20px;
+}
+.subtitle {
+  color: #8a8fa0; margin-bottom: 60px; font-size: 18px;
+  max-width: 700px; line-height: 1.6;
+}
+.grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.card {
+  border: 1px solid rgba(212,178,106,0.2);
+  padding: 40px;
+  border-radius: 6px;
+  transition: all 0.3s;
+  background: rgba(13,15,20,0.5);
+}
+.card:hover {
+  border-color: #d4b26a;
+  transform: translateY(-4px);
+}
+.num {
+  font-family: 'Fraunces', serif;
+  font-size: 14px; letter-spacing: 4px; color: #d4b26a;
+  text-transform: uppercase; margin-bottom: 20px;
+}
+.card h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 32px; font-weight: 500;
+  margin-bottom: 20px; color: #f0c968;
+}
+.card p { color: #a8a8b0; margin-bottom: 20px; line-height: 1.7; }
+.card ul { list-style: none; margin-bottom: 30px; font-size: 14px; }
+.card li {
+  padding: 6px 0; color: #8a8fa0;
+  padding-left: 20px; position: relative;
+}
+.card li::before {
+  content: '·'; position: absolute; left: 0; color: #d4b26a;
+  font-size: 20px; line-height: 1;
+}
+.btn {
+  display: inline-block;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #d4b26a, #f0c968);
+  color: #0d0f14; text-decoration: none;
+  font-weight: 500; font-size: 13px;
+  letter-spacing: 2px; text-transform: uppercase;
+  border-radius: 3px;
+  transition: transform 0.3s;
+}
+.btn:hover { transform: translateY(-2px); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Refonte publique — 3 directions</h1>
+  <p class="subtitle">Trois esprits distincts pour la même intention (« Archive vivante interactive »). Chaque piste couvre : home, chronologie, page de contenu, assistant IA, recherche. Contenu réel du corpus. Ouvre chaque page en plein écran pour évaluer.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="num">Piste 01</div>
+      <h2>Le Trône Prophétique</h2>
+      <p>Solennité doctrinale. Palette noir profond + rouge cardinal + or vieilli + parchemin. Ambiance cathédrale numérique. Ornements circulaires SVG animés, timeline verticale majestueuse, cartes prophétiques cliquables.</p>
+      <ul>
+        <li>Typo Cormorant Garamond, ambiance liturgique</li>
+        <li>Timeline scroll-driven avec markers I à VII</li>
+        <li>Rouge cardinal pour les points critiques (LD, FTG)</li>
+        <li>Or discret, jamais criard</li>
+      </ul>
+      <a href="1-trone-prophetique.html" class="btn">Ouvrir la Piste 01 →</a>
+    </div>
+
+    <div class="card">
+      <div class="num">Piste 02</div>
+      <h2>Le Codex Vivant</h2>
+      <p>Manuscrit médiéval revisité pour le web. Palette crème parchemin + sépia + encre rouge. Layout 3 colonnes livre : marges annotées, drop caps enluminés, notes latérales qui apparaissent au scroll. Sensation « on lit un vrai livre ».</p>
+      <ul>
+        <li>EB Garamond + UnifrakturCook pour les capitales</li>
+        <li>Enluminures ❦ ⚜, dots de conduite type table des matières</li>
+        <li>Sup + gloses interactives (hover synchronise)</li>
+        <li>Ambiance érudite, lecture longue confortable</li>
+      </ul>
+      <a href="2-codex-vivant.html" class="btn">Ouvrir la Piste 02 →</a>
+    </div>
+
+    <div class="card">
+      <div class="num">Piste 03</div>
+      <h2>Le Graphe Doctrinal</h2>
+      <p>Dark academia + data-driven. Palette noir + or vif + rouge néon + bleu nuit. Home avec graphe de concepts au centre, force-directed. Timeline horizontale scrollable avec snap. Cartes glass-morphism, pills interactives.</p>
+      <ul>
+        <li>Space Grotesk + Fraunces, moderne + éditorial</li>
+        <li>Graphe SVG interactif avec dérive animée</li>
+        <li>Highlight rouge-néon sur les mots-clés doctrinaux</li>
+        <li>Résultats de recherche en cards glass</li>
+      </ul>
+      <a href="3-graphe-doctrinal.html" class="btn">Ouvrir la Piste 03 →</a>
+    </div>
+  </div>
+
+  <p class="subtitle" style="margin-top: 80px;">
+    Après ton choix (ou hybridation entre 2), je décline la piste retenue en :
+    <br>1) design system complet (couleurs, typo, spacing, tokens)
+    <br>2) templates Twig pour Omeka (layout, home, item show, item browse, search)
+    <br>3) intégration au thème « The Institution » existant, ou nouveau thème selon écart.
+  </p>
+</div>
+</body>
+</html>

@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup 3 — Le Graphe Doctrinal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --noir: #0d0f14;
+  --noir-profond: #05060a;
+  --or: #d4b26a;
+  --or-vif: #f0c968;
+  --bleu-nuit: #1a2340;
+  --bleu-electric: #6a8eff;
+  --violet: #8b5cf6;
+  --cyan: #4dd0e1;
+  --rouge-neon: #ff4c5a;
+  --parchemin: #eae4d3;
+  --gris: #8a8fa0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--noir-profond);
+  color: var(--parchemin);
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Grid de fond */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(106,142,255,0.08) 0%, transparent 50%),
+    radial-gradient(circle at 70% 80%, rgba(139,92,246,0.08) 0%, transparent 50%),
+    var(--noir-profond);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(rgba(212,178,106,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212,178,106,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+/* === HEADER === */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 20px 40px;
+  display: flex; justify-content: space-between; align-items: center;
+  backdrop-filter: blur(16px);
+  background: rgba(5,6,10,0.7);
+  border-bottom: 1px solid rgba(212,178,106,0.15);
+}
+.logo {
+  font-family: 'Fraunces', serif;
+  font-size: 24px; font-weight: 600;
+  letter-spacing: -0.5px; color: var(--or);
+  display: flex; align-items: center; gap: 12px;
+}
+.logo-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--rouge-neon);
+  box-shadow: 0 0 12px var(--rouge-neon);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.7; }
+}
+nav ul { list-style: none; display: flex; gap: 32px; }
+nav a {
+  color: var(--parchemin); text-decoration: none;
+  font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
+  font-weight: 400;
+  position: relative;
+  transition: color 0.3s;
+}
+nav a:hover { color: var(--or-vif); }
+
+/* === HERO GRAPHE === */
+.hero {
+  min-height: 100vh; padding: 100px 40px 60px;
+  display: grid; grid-template-columns: 1fr 1.5fr;
+  gap: 60px; align-items: center;
+}
+.hero-text .kicker {
+  font-size: 12px; letter-spacing: 4px; color: var(--or);
+  text-transform: uppercase; margin-bottom: 24px;
+  display: flex; align-items: center; gap: 12px;
+}
+.hero-text .kicker::before {
+  content: ''; width: 40px; height: 1px; background: var(--or);
+}
+.hero-text h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(48px, 6vw, 84px);
+  font-weight: 500; line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 30px;
+  color: var(--parchemin);
+}
+.hero-text h1 em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--or-vif) 0%, var(--rouge-neon) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-text .lede {
+  font-size: 18px; color: var(--gris);
+  max-width: 500px; margin-bottom: 40px;
+  line-height: 1.7;
+}
+.hero-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; margin-bottom: 40px;
+}
+.stat {
+  padding: 16px 0;
+  border-top: 1px solid rgba(212,178,106,0.2);
+}
+.stat-num {
+  font-family: 'Fraunces', serif;
+  font-size: 32px; font-weight: 500;
+  color: var(--or-vif);
+  display: block;
+}
+.stat-label {
+  font-size: 11px; letter-spacing: 2px;
+  color: var(--gris); text-transform: uppercase;
+  margin-top: 4px;
+}
+.hero-actions { display: flex; gap: 16px; }
+.btn {
+  padding: 14px 28px; text-decoration: none;
+  font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+  font-weight: 500;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.4, 1);
+  border-radius: 3px;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--or), var(--or-vif));
+  color: var(--noir-profond);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(240,201,104,0.3);
+}
+.btn-ghost {
+  border: 1px solid rgba(212,178,106,0.3);
+  color: var(--parchemin);
+}
+.btn-ghost:hover { border-color: var(--or); color: var(--or); }
+
+/* Graphe SVG interactif */
+.graphe-container {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 700px;
+  margin-left: auto;
+}
+.graphe-container svg {
+  width: 100%; height: 100%;
+  filter: drop-shadow(0 0 40px rgba(212,178,106,0.1));
+}
+.graph-edge {
+  stroke: rgba(212,178,106,0.15);
+  stroke-width: 0.8;
+  transition: stroke 0.4s, stroke-width 0.4s;
+}
+.graph-edge.strong { stroke: rgba(255,76,90,0.4); stroke-width: 1.5; }
+.graph-node {
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.graph-node circle {
+  fill: rgba(13,15,20,0.9);
+  stroke: var(--or);
+  stroke-width: 1.5;
+  transition: all 0.3s;
+}
+.graph-node.central circle {
+  fill: rgba(255,76,90,0.15);
+  stroke: var(--rouge-neon);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 20px rgba(255,76,90,0.6));
+}
+.graph-node text {
+  fill: var(--parchemin);
+  font-family: 'Fraunces', serif;
+  font-size: 12px;
+  text-anchor: middle;
+  pointer-events: none;
+  transition: fill 0.3s;
+}
+.graph-node.central text {
+  fill: var(--or-vif);
+  font-weight: 500;
+}
+.graph-node:hover circle {
+  fill: var(--or);
+  transform-origin: center;
+}
+.graph-node:hover text { fill: var(--noir-profond); font-weight: 500; }
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2px, -3px); }
+}
+.graph-node { animation: drift 6s ease-in-out infinite; }
+.graph-node:nth-child(odd) { animation-delay: -3s; }
+
+/* === CONCEPT DETAIL === */
+.concept-detail {
+  padding: 120px 40px;
+  border-top: 1px solid rgba(212,178,106,0.15);
+}
+.concept-header {
+  max-width: 1200px; margin: 0 auto 80px;
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 40px; align-items: end;
+}
+.concept-header .kicker {
+  font-size: 11px; letter-spacing: 4px; color: var(--or);
+  text-transform: uppercase;
+}
+.concept-header h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 72px; font-weight: 500;
+  letter-spacing: -2px;
+  margin-top: 20px;
+}
+.concept-header .meta {
+  text-align: right;
+  font-size: 13px; color: var(--gris);
+  letter-spacing: 1px;
+}
+.concept-header .meta strong { color: var(--or-vif); font-weight: 500; }
+
+.concept-grid {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 2fr 1fr;
+  gap: 60px;
+}
+.concept-body {
+  font-size: 18px; line-height: 1.9; color: var(--parchemin);
+}
+.concept-body p { margin-bottom: 24px; }
+.concept-body strong {
+  color: var(--or-vif); font-weight: 500;
+}
+.concept-body em { color: var(--bleu-electric); font-style: normal; letter-spacing: 0.5px; }
+.concept-body a { color: var(--rouge-neon); text-decoration: none; border-bottom: 1px dashed var(--rouge-neon); }
+
+.concept-side {
+  position: sticky; top: 100px; height: fit-content;
+  padding: 30px;
+  background: linear-gradient(135deg, rgba(106,142,255,0.05), rgba(139,92,246,0.05));
+  border: 1px solid rgba(212,178,106,0.2);
+  border-radius: 4px;
+}
+.concept-side h4 {
+  font-size: 11px; letter-spacing: 3px; color: var(--or);
+  text-transform: uppercase; margin-bottom: 20px;
+}
+.related {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 30px;
+}
+.pill {
+  padding: 6px 14px;
+  background: rgba(212,178,106,0.1);
+  border: 1px solid rgba(212,178,106,0.3);
+  color: var(--parchemin);
+  font-size: 12px; letter-spacing: 0.5px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.pill:hover {
+  background: var(--or);
+  color: var(--noir-profond);
+  border-color: var(--or);
+  transform: translateY(-1px);
+}
+.pill.rouge {
+  background: rgba(255,76,90,0.1);
+  border-color: rgba(255,76,90,0.4);
+  color: var(--rouge-neon);
+}
+.pill.rouge:hover { background: var(--rouge-neon); color: var(--noir-profond); }
+
+/* === TIMELINE SCROLLYTELLING === */
+.timeline-section {
+  padding: 120px 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(26,35,64,0.3) 50%, transparent 100%);
+  border-top: 1px solid rgba(212,178,106,0.15);
+  overflow: hidden;
+}
+.timeline-title { text-align: center; margin-bottom: 80px; padding: 0 40px; }
+.timeline-title h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 64px; font-weight: 500;
+  letter-spacing: -1.5px;
+}
+.timeline-scroll {
+  display: flex;
+  gap: 24px;
+  padding: 0 40px 40px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--or) transparent;
+}
+.timeline-scroll::-webkit-scrollbar { height: 6px; }
+.timeline-scroll::-webkit-scrollbar-track { background: rgba(212,178,106,0.1); }
+.timeline-scroll::-webkit-scrollbar-thumb { background: var(--or); border-radius: 3px; }
+
+.time-card {
+  flex: 0 0 340px;
+  scroll-snap-align: center;
+  padding: 30px;
+  background: rgba(13,15,20,0.6);
+  border: 1px solid rgba(212,178,106,0.2);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+.time-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--or), var(--rouge-neon));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.4s;
+}
+.time-card:hover::before { transform: scaleX(1); }
+.time-card:hover {
+  border-color: var(--or);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+.time-card.critique { border-color: rgba(255,76,90,0.4); }
+.time-card.critique::before { transform: scaleX(1); }
+.time-date {
+  font-family: 'Fraunces', serif;
+  font-size: 32px; font-weight: 500;
+  color: var(--or-vif); margin-bottom: 8px;
+}
+.time-tag {
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gris); margin-bottom: 20px;
+}
+.time-card.critique .time-tag { color: var(--rouge-neon); }
+.time-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px; font-weight: 500;
+  color: var(--parchemin); margin-bottom: 12px;
+}
+.time-desc { font-size: 14px; color: var(--gris); line-height: 1.7; }
+
+/* === ASSISTANT === */
+.assistant-section {
+  padding: 120px 40px;
+  border-top: 1px solid rgba(212,178,106,0.15);
+}
+.assistant-frame {
+  max-width: 900px; margin: 0 auto;
+  background: linear-gradient(135deg, rgba(106,142,255,0.03), rgba(139,92,246,0.05));
+  border: 1px solid rgba(212,178,106,0.25);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.assistant-head {
+  padding: 20px 30px;
+  border-bottom: 1px solid rgba(212,178,106,0.15);
+  display: flex; align-items: center; gap: 16px;
+  background: rgba(5,6,10,0.4);
+}
+.assistant-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--or), var(--rouge-neon));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fraunces', serif;
+  font-size: 20px; color: var(--noir-profond); font-weight: 600;
+}
+.assistant-status {
+  font-size: 11px; letter-spacing: 3px; color: var(--or);
+  text-transform: uppercase;
+}
+.assistant-status::before {
+  content: ''; display: inline-block;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #4ade80; margin-right: 8px;
+  animation: pulse 2s ease infinite;
+}
+.assistant-body { padding: 40px; }
+.msg-user {
+  padding: 16px 20px;
+  background: rgba(212,178,106,0.05);
+  border-left: 3px solid var(--or);
+  margin-bottom: 24px;
+  font-size: 17px; font-style: italic;
+  color: var(--parchemin);
+}
+.msg-assistant {
+  font-size: 17px; line-height: 1.9;
+  color: var(--parchemin);
+}
+.msg-assistant p { margin-bottom: 18px; }
+.msg-assistant strong { color: var(--or-vif); font-weight: 500; }
+.msg-assistant .highlight {
+  background: linear-gradient(120deg, transparent 0%, rgba(255,76,90,0.15) 30%, rgba(255,76,90,0.15) 70%, transparent 100%);
+  padding: 2px 4px;
+}
+.msg-sources {
+  margin-top: 32px; padding-top: 24px;
+  border-top: 1px solid rgba(212,178,106,0.15);
+  display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center;
+}
+.msg-sources .label {
+  font-size: 11px; letter-spacing: 3px;
+  color: var(--gris); text-transform: uppercase;
+  margin-right: 8px;
+}
+
+/* === RECHERCHE === */
+.recherche-section {
+  padding: 120px 40px;
+  border-top: 1px solid rgba(212,178,106,0.15);
+}
+.recherche-header {
+  max-width: 1200px; margin: 0 auto 60px;
+}
+.recherche-header h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 56px; font-weight: 500;
+  letter-spacing: -1.5px; margin-bottom: 30px;
+}
+.recherche-input {
+  position: relative;
+  max-width: 800px;
+}
+.recherche-input input {
+  width: 100%; padding: 22px 30px;
+  background: rgba(13,15,20,0.6);
+  border: 1px solid rgba(212,178,106,0.3);
+  color: var(--parchemin);
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  outline: none;
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+.recherche-input input:focus {
+  border-color: var(--or);
+  background: rgba(13,15,20,0.9);
+  box-shadow: 0 0 0 4px rgba(212,178,106,0.1);
+}
+.recherche-input::after {
+  content: '⌘ K'; position: absolute; right: 24px; top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 10px;
+  border: 1px solid rgba(212,178,106,0.3);
+  border-radius: 3px;
+  color: var(--or); font-size: 11px; letter-spacing: 2px;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.filters {
+  max-width: 800px; display: flex; gap: 8px; margin-top: 16px;
+  flex-wrap: wrap;
+}
+.filter {
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid rgba(212,178,106,0.2);
+  color: var(--gris);
+  font-size: 12px; letter-spacing: 1px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.filter:hover { color: var(--or); border-color: var(--or); }
+.filter.active {
+  background: var(--or); color: var(--noir-profond); border-color: var(--or);
+}
+.results {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+}
+.result-card {
+  padding: 24px;
+  background: rgba(13,15,20,0.5);
+  border: 1px solid rgba(212,178,106,0.15);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+.result-card::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0;
+  width: 3px; background: var(--or);
+  transform: scaleY(0); transform-origin: top;
+  transition: transform 0.3s;
+}
+.result-card:hover {
+  border-color: var(--or);
+  transform: translateX(4px);
+}
+.result-card:hover::before { transform: scaleY(1); }
+.result-card.fiche { background: rgba(255,76,90,0.03); border-color: rgba(255,76,90,0.2); }
+.result-card.fiche::before { background: var(--rouge-neon); }
+.result-tag {
+  font-size: 10px; letter-spacing: 3px; color: var(--or);
+  text-transform: uppercase; margin-bottom: 12px;
+}
+.result-card.fiche .result-tag { color: var(--rouge-neon); }
+.result-title {
+  font-family: 'Fraunces', serif;
+  font-size: 20px; font-weight: 500;
+  color: var(--parchemin); margin-bottom: 12px;
+  line-height: 1.3;
+}
+.result-preview {
+  font-size: 13px; color: var(--gris);
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.result-meta {
+  margin-top: 16px; padding-top: 16px;
+  border-top: 1px solid rgba(212,178,106,0.1);
+  display: flex; justify-content: space-between;
+  font-size: 11px; letter-spacing: 1px; color: var(--gris);
+}
+
+/* === FOOTER === */
+footer {
+  padding: 60px 40px; text-align: center;
+  border-top: 1px solid rgba(212,178,106,0.15);
+  color: var(--gris);
+}
+footer .logo {
+  justify-content: center;
+  font-size: 32px; margin-bottom: 20px;
+}
+footer .credit {
+  font-size: 12px; letter-spacing: 3px;
+  text-transform: uppercase; margin-top: 20px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .concept-grid { grid-template-columns: 1fr; }
+  .concept-header { grid-template-columns: 1fr; }
+  nav ul { display: none; }
+  .hero-stats { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Institution
+  </div>
+  <nav>
+    <ul>
+      <li><a href="#graphe">Graphe</a></li>
+      <li><a href="#concept">Concepts</a></li>
+      <li><a href="#timeline">Chronologie</a></li>
+      <li><a href="#assistant">Assistant</a></li>
+      <li><a href="#recherche">Recherche</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- HERO GRAPHE -->
+<section class="hero" id="graphe">
+  <div class="hero-text">
+    <div class="kicker">Bibliothèque · Édition 2026</div>
+    <h1>Une doctrine <em>vivante</em>, un graphe qui écoute</h1>
+    <p class="lede">Chaque concept, chaque affirmation, chaque relation entre les Sept Royaumes est indexée, connectée, interrogeable. Naviguez par la pensée, pas par les dossiers.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">303</span>
+        <span class="stat-label">Concepts</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">399</span>
+        <span class="stat-label">Affirmations</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">1 018</span>
+        <span class="stat-label">Études indexées</span>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <a href="#recherche" class="btn btn-primary">Explorer &nbsp;→</a>
+      <a href="#assistant" class="btn btn-ghost">Interroger</a>
+    </div>
+  </div>
+
+  <div class="graphe-container">
+    <svg viewBox="0 0 600 600" id="graph">
+      <!-- Edges -->
+      <g>
+        <line x1="300" y1="300" x2="150" y2="150" class="graph-edge strong"/>
+        <line x1="300" y1="300" x2="450" y2="150" class="graph-edge strong"/>
+        <line x1="300" y1="300" x2="500" y2="350" class="graph-edge strong"/>
+        <line x1="300" y1="300" x2="450" y2="480" class="graph-edge strong"/>
+        <line x1="300" y1="300" x2="150" y2="480" class="graph-edge strong"/>
+        <line x1="300" y1="300" x2="100" y2="350" class="graph-edge strong"/>
+        <line x1="150" y1="150" x2="450" y2="150" class="graph-edge"/>
+        <line x1="450" y1="150" x2="500" y2="350" class="graph-edge"/>
+        <line x1="500" y1="350" x2="450" y2="480" class="graph-edge"/>
+        <line x1="450" y1="480" x2="150" y2="480" class="graph-edge"/>
+        <line x1="150" y1="480" x2="100" y2="350" class="graph-edge"/>
+        <line x1="100" y1="350" x2="150" y2="150" class="graph-edge"/>
+      </g>
+
+      <!-- Central node : 7ème royaume -->
+      <g class="graph-node central">
+        <circle cx="300" cy="300" r="46"/>
+        <text x="300" y="298" font-size="14">7ème</text>
+        <text x="300" y="316" font-size="10">Royaume</text>
+      </g>
+
+      <!-- Satellite nodes -->
+      <g class="graph-node">
+        <circle cx="150" cy="150" r="32"/>
+        <text x="150" y="155">Biden</text>
+      </g>
+      <g class="graph-node">
+        <circle cx="450" cy="150" r="32"/>
+        <text x="450" y="155">Trump n°2</text>
+      </g>
+      <g class="graph-node">
+        <circle cx="500" cy="350" r="32"/>
+        <text x="500" y="355">MAGA</text>
+      </g>
+      <g class="graph-node">
+        <circle cx="450" cy="480" r="32"/>
+        <text x="450" y="485">OIL</text>
+      </g>
+      <g class="graph-node">
+        <circle cx="150" cy="480" r="32"/>
+        <text x="150" y="478">Loi du</text>
+        <text x="150" y="494" font-size="11">Dimanche</text>
+      </g>
+      <g class="graph-node">
+        <circle cx="100" cy="350" r="32"/>
+        <text x="100" y="348">Apo. 17</text>
+        <text x="100" y="362" font-size="10">Femme</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- CONCEPT DETAIL -->
+<section class="concept-detail" id="concept">
+  <div class="concept-header">
+    <div>
+      <div class="kicker">Concept · Roi prophétique</div>
+      <h2>Biden</h2>
+    </div>
+    <div class="meta">
+      Type : <strong>personne</strong><br>
+      Convergence : <strong>3 sources</strong><br>
+      Validé : <strong>26/09/2026</strong>
+    </div>
+  </div>
+
+  <div class="concept-grid">
+    <div class="concept-body">
+      <p>Biden est le <strong>premier président du septième royaume prophétique</strong>. Sa présidence (2021-2024) marque la phase initiale bonne du royaume, car tout royaume commence bon avant de dériver.</p>
+      <p>Cette identification corrige la compréhension antérieure du mouvement, qui plaçait Trump n°2 comme premier du septième. La bibliothèque de <em>2026</em> tranche définitivement : Trump n°1 clôt le sixième, Biden ouvre le septième.</p>
+      <p>Le septième royaume, à sa naissance sous Biden, porte encore l'Ordre International Libéral. La dérive commence à la <a href="#">Loi du Dimanche</a> du 18 juillet 2024, quand le trône commence à convoiter la Femme mauvaise. Elle est consommée le 20 janvier 2025 avec l'arrivée de <a href="#">Trump n°2</a>.</p>
+    </div>
+
+    <aside class="concept-side">
+      <h4>Concepts liés</h4>
+      <div class="related">
+        <span class="pill rouge">7ème royaume</span>
+        <span class="pill">Trump n°1</span>
+        <span class="pill rouge">Trump n°2</span>
+        <span class="pill">Loi du Dimanche</span>
+        <span class="pill">OIL</span>
+        <span class="pill">MAGA</span>
+        <span class="pill">Apocalypse 17</span>
+        <span class="pill">Roi du Nord</span>
+      </div>
+
+      <h4 style="margin-top:30px">Sources indexées</h4>
+      <div class="related">
+        <span class="pill rouge">Fiche 15 v2.0</span>
+        <span class="pill">Étude Curtis 14/03/26</span>
+        <span class="pill">Étude Pedro 02/08/26</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline-section" id="timeline">
+  <div class="timeline-title">
+    <div style="font-size: 11px; letter-spacing: 4px; color: var(--or); text-transform: uppercase; margin-bottom: 20px;">Chronologie interactive</div>
+    <h2>De 1798 à la Fin du Temps de Grâce</h2>
+  </div>
+
+  <div class="timeline-scroll">
+    <div class="time-card">
+      <div class="time-date">1798</div>
+      <div class="time-tag">Labourage · Millérites</div>
+      <div class="time-title">La blessure mortelle</div>
+      <div class="time-desc">Fin des 1260 ans. La papauté reçoit sa blessure mortelle, l'Écriture peut à nouveau être lue au grand jour.</div>
+    </div>
+    <div class="time-card">
+      <div class="time-date">1844</div>
+      <div class="time-tag">Moisson · 22 oct.</div>
+      <div class="time-title">Le Grand Désappointement</div>
+      <div class="time-desc">Fin des 2300 jours. Révélation du sanctuaire céleste et du jugement investigatif.</div>
+    </div>
+    <div class="time-card">
+      <div class="time-date">1863</div>
+      <div class="time-tag">Carte prophétique</div>
+      <div class="time-title">Formalisation</div>
+      <div class="time-desc">Rédaction et publication de la carte officielle du mouvement, sans les 2520.</div>
+    </div>
+    <div class="time-card">
+      <div class="time-date">1989</div>
+      <div class="time-tag">Chute du Mur · OIL</div>
+      <div class="time-title">6ème Royaume complet</div>
+      <div class="time-desc">Naissance de l'Ordre International Libéral. Le sixième royaume prend sa forme finale.</div>
+    </div>
+    <div class="time-card critique">
+      <div class="time-date">2020</div>
+      <div class="time-tag">Trump n°1 · Fin</div>
+      <div class="time-title">Fin du 6ème royaume</div>
+      <div class="time-desc">Le dernier président du sixième quitte la Maison Blanche. Le royaume est révolu.</div>
+    </div>
+    <div class="time-card critique">
+      <div class="time-date">2021</div>
+      <div class="time-tag">Biden · Ouverture</div>
+      <div class="time-title">Naissance du 7ème royaume</div>
+      <div class="time-desc">Biden inaugure le septième royaume dans sa phase initiale bonne. Tout royaume commence bon.</div>
+    </div>
+    <div class="time-card critique">
+      <div class="time-date">18.07.2024</div>
+      <div class="time-tag">Loi du Dimanche</div>
+      <div class="time-title">Union Culture-État</div>
+      <div class="time-desc">Convention Nationale Républicaine. Le trône du septième commence à convoiter la Femme mauvaise. Fornication annoncée.</div>
+    </div>
+    <div class="time-card critique">
+      <div class="time-date">20.01.2025</div>
+      <div class="time-tag">Trump n°2 · Consommation</div>
+      <div class="time-title">La Femme mauvaise sur le trône</div>
+      <div class="time-desc">Fornication consommée. Trump n°2 incarne la Femme mauvaise. MAGA porte le rejet officiel de l'OIL.</div>
+    </div>
+    <div class="time-card critique">
+      <div class="time-date">03.01.2026</div>
+      <div class="time-tag">FTG Humanité</div>
+      <div class="time-title">Fin du Temps de Grâce</div>
+      <div class="time-desc">Marqueur prophétique de la clôture pour la ligne de l'Humanité. Le sanctuaire investigateur bascule.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ASSISTANT -->
+<section class="assistant-section" id="assistant">
+  <div class="assistant-frame">
+    <div class="assistant-head">
+      <div class="assistant-avatar">I</div>
+      <div>
+        <div class="assistant-status">Assistant · en ligne</div>
+        <div style="font-size: 13px; margin-top: 2px;">Fondé sur 399 affirmations validées, 1 018 études</div>
+      </div>
+    </div>
+    <div class="assistant-body">
+      <div class="msg-user">Qui est Biden dans le septième royaume et quel est le rôle de Trump n°2 ?</div>
+      <div class="msg-assistant">
+        <p><strong>Trump n°1 (2016-2020)</strong> est le dernier président du sixième royaume. <strong>Biden (2021)</strong> est le premier président du septième royaume, dans sa phase initiale bonne, car tout royaume commence bon avant de dériver.</p>
+        <p>Le <span class="highlight">18 juillet 2024</span>, à la Convention Nationale Républicaine, la Loi du Dimanche est marquée : union Culture-État. Le trône du septième commence à convoiter la Femme mauvaise. La fornication est consommée le <span class="highlight">20 janvier 2025</span>.</p>
+        <p><strong>Trump n°2</strong> incarne la Femme mauvaise qui prend possession du trône. MAGA, à travers le Projet 2025, est l'instrument du rejet officiel de l'OIL par le septième royaume.</p>
+      </div>
+      <div class="msg-sources">
+        <span class="label">Sources</span>
+        <span class="pill rouge">Fiche 15 v2.0</span>
+        <span class="pill">Fiche 16</span>
+        <span class="pill">Fiche 17</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECHERCHE -->
+<section class="recherche-section" id="recherche">
+  <div class="recherche-header">
+    <h2>Bibliothèque</h2>
+    <div class="recherche-input">
+      <input type="text" placeholder="Recherche par mot, concept, période, personne...">
+    </div>
+    <div class="filters">
+      <button class="filter active">Tout</button>
+      <button class="filter">Fiches</button>
+      <button class="filter">Études</button>
+      <button class="filter">Articles</button>
+      <button class="filter">2026</button>
+      <button class="filter">Roi du Nord</button>
+      <button class="filter">Ligne d'Humanité</button>
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="result-card fiche">
+      <div class="result-tag">Fiche · 2026</div>
+      <div class="result-title">Fiche 15 — Le Septième Royaume</div>
+      <div class="result-preview">Trump n°1 clôt le sixième. Biden ouvre le septième. Loi du Dimanche 18/07/2024. Trump n°2 incarne la Femme mauvaise à partir du 20/01/2025.</div>
+      <div class="result-meta"><span>3 chunks</span><span>Convergence 5</span></div>
+    </div>
+    <div class="result-card fiche">
+      <div class="result-tag">Fiche · 2026</div>
+      <div class="result-title">Fiche 16 — OIL vs MAGA</div>
+      <div class="result-preview">L'Ordre International Libéral, né en 1989, est ce que le septième royaume avait pour mission de porter. MAGA incarne son rejet officiel.</div>
+      <div class="result-meta"><span>2 chunks</span><span>Convergence 4</span></div>
+    </div>
+    <div class="result-card fiche">
+      <div class="result-tag">Fiche · 2026</div>
+      <div class="result-title">Fiche 17 — FTG Humanité</div>
+      <div class="result-preview">3 janvier 2026 : marqueur prophétique de la Fin du Temps de Grâce pour la ligne de l'Humanité. Le sanctuaire investigateur bascule.</div>
+      <div class="result-meta"><span>2 chunks</span><span>Convergence 3</span></div>
+    </div>
+    <div class="result-card">
+      <div class="result-tag">Étude · 2026-03-14</div>
+      <div class="result-title">Trump Est La Femme — 2ème Partie</div>
+      <div class="result-preview">Pedro développe la lecture prophétique de la transition du 6ème au 7ème royaume. Trump n°2 est identifié comme la Femme mauvaise.</div>
+      <div class="result-meta"><span>Pedro</span><span>52 chunks</span></div>
+    </div>
+    <div class="result-card">
+      <div class="result-tag">Étude · 2026-08-02</div>
+      <div class="result-title">Le Développement Du 7ème Royaume — 2ème Partie</div>
+      <div class="result-preview">Structure présidentielle du 6ème au 7ème royaume corrigée selon bibliothèque 2026. Biden = premier président du 7ème.</div>
+      <div class="result-meta"><span>Curtis</span><span>28 chunks</span></div>
+    </div>
+    <div class="result-card">
+      <div class="result-tag">Étude · 2025-12-27</div>
+      <div class="result-title">Identifier la Femme d'Apocalypse 17 — 2ème Partie</div>
+      <div class="result-preview">Le cinquième royaume ressuscite dans le septième. La papauté n'est pas dans l'histoire du septième royaume, on le voit aujourd'hui.</div>
+      <div class="result-meta"><span>CME</span><span>34 chunks</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Institution
+  </div>
+  <p>Bibliothèque doctrinale · Anno MMXXVI</p>
+  <p class="credit">Une doctrine vivante, un graphe qui écoute</p>
+</footer>
+
+<script>
+// Graphe interactif : hover met en évidence les liens
+document.querySelectorAll('.graph-node').forEach(node => {
+  node.addEventListener('mouseenter', () => {
+    document.querySelectorAll('.graph-edge').forEach(e => e.style.opacity = '0.2');
+    // Ici on pourrait mettre en évidence les edges connectés
+  });
+  node.addEventListener('mouseleave', () => {
+    document.querySelectorAll('.graph-edge').forEach(e => e.style.opacity = '1');
+  });
+  node.addEventListener('click', () => {
+    const label = node.querySelector('text').textContent;
+    alert('Ouverture concept : ' + label + '\n\n(navigation à brancher)');
+  });
+});
+
+// Filtre pills interactif
+document.querySelectorAll('.filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+// Scroll indicator sur timeline
+const timelineScroll = document.querySelector('.timeline-scroll');
+if (timelineScroll) {
+  timelineScroll.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      timelineScroll.scrollLeft += e.deltaY;
+    }
+  });
+}
+</script>
+
+</body>
+</html>

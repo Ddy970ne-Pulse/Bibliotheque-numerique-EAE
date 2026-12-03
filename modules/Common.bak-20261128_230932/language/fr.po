@@ -1,0 +1,775 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-08-03 00:00+0000\n"
+"PO-Revision-Date: 2026-08-03 00:00+0000\n"
+"Last-Translator: Daniel Berthereau <Daniel.fr@Berthereau.net>\n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.6\n"
+
+#: src/Form/View/Helper/FormSecret.php:45 src/TraitModule.php:450
+msgid "Leave empty to keep the current value"
+msgstr "Laisser vide pour garder la valeur actuelle"
+
+#: src/Form/View/Helper/FormSecret.php:55
+msgid "A value is already saved"
+msgstr "Une valeur est déjà enregistrée"
+
+#: src/Form/View/Helper/FormSecret.php:56
+msgid "This value is secret"
+msgstr "Cette valeur est secrète"
+
+#: src/Form/View/Helper/FormSecret.php:76
+msgid "Remove the saved value"
+msgstr "Supprimer la valeur enregistrée"
+
+#: src/Mvc/Controller/Plugin/JSend.php:78
+msgid "Check your input for invalid data."
+msgstr "Vérifiez votre saisie ou des données incorrectes."
+
+#: src/Mvc/Controller/Plugin/JSend.php:97
+msgid "An internal error has occurred."
+msgstr "Une erreur interne s’est produite."
+
+#: src/Mvc/Controller/Plugin/JSend.php:112
+#, php-format
+msgid "The status \"%s\" is not supported by jSend."
+msgstr "Le statut « %s » n’est pas pris en charge par jSend."
+
+#: src/Mvc/Controller/Plugin/JSend.php:247
+msgid "Not found."
+msgstr "Non trouvé."
+
+#: src/Stdlib/PsrMessage.php:165
+msgid "default"
+msgstr "défaut"
+
+#: src/View/Helper/ArrayQueriesTextareaAssets.php:36
+msgid "Edit with the query builder"
+msgstr "Modifier avec le requêteur"
+
+#: src/View/Helper/ArrayQueriesTextareaAssets.php:37
+#: src/View/Helper/FieldsTextareaAssets.php:44
+msgid "Edit as text"
+msgstr "Modifier par texte"
+
+#: src/View/Helper/ArrayQueriesTextareaAssets.php:42
+msgid "Add a query"
+msgstr "Ajouter une requête"
+
+#: src/View/Helper/ArrayQueriesTextareaAssets.php:43
+#: src/View/Helper/FieldsTextareaAssets.php:58
+msgid "key"
+msgstr "clé"
+
+#: src/View/Helper/FieldsTextareaAssets.php:43
+msgid "Edit as a form"
+msgstr "Modifier par formulaire"
+
+#: src/View/Helper/FieldsTextareaAssets.php:46
+msgid "Hide preview"
+msgstr "Cacher l’aperçu"
+
+#: src/View/Helper/FieldsTextareaAssets.php:48
+msgid "Add a field"
+msgstr "Ajouter un champ"
+
+#: src/View/Helper/FieldsTextareaAssets.php:50
+msgid "label"
+msgstr "libellé"
+
+#: src/View/Helper/FieldsTextareaAssets.php:51
+msgid "required"
+msgstr "requis"
+
+#: src/View/Helper/FieldsTextareaAssets.php:54
+msgid "Attributes"
+msgstr "Attributs"
+
+#: src/View/Helper/FieldsTextareaAssets.php:55
+msgid "Add a value"
+msgstr "Ajouter une valeur"
+
+#: src/View/Helper/FieldsTextareaAssets.php:56
+msgid "Add an option"
+msgstr "Ajouter une option"
+
+#: src/View/Helper/FieldsTextareaAssets.php:57
+msgid "Add an attribute"
+msgstr "Ajouter un attribut"
+
+#: src/View/Helper/FieldsTextareaAssets.php:59
+msgid "value"
+msgstr "valeur"
+
+#: src/View/Helper/FieldsTextareaAssets.php:60
+msgid "Delete this field"
+msgstr "Supprimer ce champ"
+
+#: src/View/Helper/FieldsTextareaAssets.php:62
+msgid "Move"
+msgstr "Déplacer"
+
+#: src/View/Helper/FieldsTextareaAssets.php:63
+msgid "Move up"
+msgstr "Déplacer avant"
+
+#: src/View/Helper/FieldsTextareaAssets.php:64
+msgid "Move down"
+msgstr "Déplacer après"
+
+#: src/View/Helper/FieldsTextareaAssets.php:65
+msgid "The YAML cannot be parsed. Fix it before switching to the form."
+msgstr ""
+"Le YAML ne peut pas être lu. Corriger avant de basculer sur le formulaire."
+
+#: data/scripts/upgrade.php:118
+msgid ""
+"The dialog template and related view helpers have been improved for "
+"accessibility (ARIA): proper heading level (h2), aria-labelledby/aria-"
+"describedby on the dialog, aria-label on close buttons, role/aria-live on "
+"messages. Modules and themes overriding this template or using its CSS "
+"classes should be reviewed and updated accordingly."
+msgstr ""
+"Le gabarit html dialog et les vues liées ont été améliorées pour "
+"l’accessibilité (ARIA) : niveau du titre (h2), aria-labelledby/aria-"
+"describedby sur le dialog, aria-label sur les boutons de fermeture, role/"
+"aria-live sur les messages. Les modules et les thèmes reprenant ce gabarit "
+"ou utilisant ses classes css doivent être vérifiées."
+
+#: Module.php:113
+msgid "A secret key was generated in config/secret_key.php to encrypt secrets."
+msgstr ""
+"Une clé secrète a été créée dans config/secret_key.php pour chiffrer les "
+"secrets."
+
+#: Module.php:116
+msgid ""
+"The secret key could not be created: set it manually in config/"
+"secret_key.php or set the environment variable \"OMEKA_SECRET_KEY\" to "
+"encrypt secrets (module api keys, etc.)."
+msgstr ""
+"La clé secrète ne peut pas être créée. Il convient de la créer manuellement "
+"dans config/secret_key.php ou de définir la variable d’environnement "
+"\"OMEKA_SECRET_KEY\" pour chiffrer les secrets (clés d’api des modules, "
+"etc.)."
+
+#: Module.php:147
+msgid ""
+"The php extension \"intl\" is not available. It is recommended to install it "
+"to manage diacritics and non-latin characters and to translate dates, "
+"numbers and more."
+msgstr ""
+"L’extension php « intl » n’est pas disponible. Il est recommandé de  pour "
+"gérer les caractères diacritiques et non-latin et pour traduire les dates, "
+"les nombres et plus."
+
+#: Module.php:337
+msgid "Added {count} database indexes: {list}."
+msgstr "{count} index ajoutés avec succès : {list}"
+
+#: Module.php:343
+msgid "Failed to add {count} database indexes: {list}."
+msgstr "Échec de l’ajout de {count} index dans la base de données : {list}"
+
+#: Module.php:375
+msgid ""
+"PHP-CLI unavailable for {count} large-table indexes ({list}). Ask your DBA "
+"to run: {sql}"
+msgstr ""
+"L’accès php via cli n’est pas disponible pour {count} index avec de grandes "
+"tables ({list}). Lancer la commande suivant manuellement : {sql}"
+
+#: Module.php:387
+msgid ""
+"{count} large-table indexes are being added in background with online DDL "
+"({list}). Track progress in logs/common-add-index.log."
+msgstr ""
+"{count} index pour des grandes tables ont été ajoutés en arrière plan "
+"({list}). Suivez la progression dans le fichier logs/common-add-index.log."
+
+#: Module.php:423
+msgid "The module Generic is no longer needed and can be removed."
+msgstr "Le module Generic n’est plus nécessaire et peut être supprimé."
+
+#: src/Mvc/Controller/Plugin/SpecifyMediaType.php:176
+msgid ""
+"Xml parsing error level {level}, code {code}, for file \"{file}\" (media "
+"#{media_id}), line {line}, column {column}: {message}"
+msgstr ""
+"L’analyse xml a retourné une erreur niveau {level}, code {code}, pour le "
+"fichier « {file} » (média #{media_id}), ligne {line}, colonne {column}: "
+"{message}"
+
+#: src/Mvc/Controller/Plugin/SpecifyMediaType.php:198
+msgid ""
+"The file \"{file}\" (media #{media_id}) is not parsable by xml reader "
+"neither dom."
+msgstr ""
+"Le fichier « {file} » (média #{media_id}) n’est pas analysable par le "
+"lecteur xml ni par le lecteur dom."
+
+#: src/Mvc/Controller/Plugin/SpecifyMediaType.php:546
+msgid ""
+"Warning: some files contain invalid unicode characters and cannot be "
+"processed directly."
+msgstr ""
+"Attention : certains fichiers contiennent des caractères unicode incorrects "
+"et ne peuvent pas être traités directement."
+
+#: src/Mvc/Controller/Plugin/SendEmail.php:88
+msgid "Email not sent: the content is missing (subject: {subject})."
+msgstr "Mail non envoyé : pas de contenu (sujet : {subject})."
+
+#: src/Mvc/Controller/Plugin/SendEmail.php:100
+msgid "Email not sent: there is no recipient (subject: {subject})."
+msgstr "Mail non envoyé : pas de destinataire (sujet : {subject})."
+
+#: src/Mvc/Controller/Plugin/SendEmail.php:129
+msgid ""
+"Email not sent: the sender \"{sender}\" is not valid (subject: {subject})."
+msgstr ""
+"Mail non envoyé : l’expéditeur « {sender} » est invalide (sujet : {subject})."
+
+#: src/Mvc/Controller/Plugin/SendEmail.php:136
+msgid ""
+"Email not sent: the sender email \"{sender}\" is invalid (subject: "
+"{subject})."
+msgstr ""
+"Mail non envoyé : le mail de l’expéditeur « {sender} » est invalide (sujet : "
+"{subject})."
+
+#: src/Mvc/Controller/Plugin/SendEmail.php:146
+msgid ""
+"Email not sent: this is a spam with \"{keyword}\" (To: {to}; From: {from}): "
+"{body}"
+msgstr ""
+"Mail non envoyé : c’est un spam avec « {keyword} » (pour : {to}, de : "
+"{from}) : {body}"
+
+#: src/Mvc/Controller/Plugin/SendEmail.php:217
+msgid "Email not sent: the cc emails {list} are invalid (subject: {subject})."
+msgstr ""
+"Mail non envoyé : les mails en copie « {list} » sont invalides (sujet : "
+"{subject})."
+
+#: src/Mvc/Controller/Plugin/SendEmail.php:229
+msgid "Email not sent: the bcc emails {list} are invalid (subject: {subject})."
+msgstr ""
+"Mail non envoyé : les mails en copie cachée « {list} » sont invalides "
+"(sujet : {subject})."
+
+#: src/Mvc/Controller/Plugin/SendEmail.php:241
+msgid ""
+"Email not sent: the reply-to emails {list} are invalid (subject: {subject})."
+msgstr ""
+"Mail non envoyé : les mails répondre-à « {list} » sont invalides (sujet : "
+"{subject})."
+
+#: src/Mvc/Controller/Plugin/SendEmail.php:257
+msgid "An email was sent to {recipients} with subject: {subject}"
+msgstr "Un mail a été envoyé à {recipients} avec le sujet : {subject}."
+
+#: src/View/Helper/MediaTypeSelect.php:40
+#: src/Service/Form/Element/MediaTypeSelectFactory.php:35
+msgid "Select media type…"
+msgstr "Choisir un type de média…"
+
+#: src/I18n/Translator.php:45
+msgid "A message to translate should be stringable."
+msgstr "Un message à traduire doit être convertible en chaîne."
+
+#: src/Job/AddDatabaseIndexes.php:63
+msgid "All database indexes already exist."
+msgstr "Tous les index de la base de données existent déjà."
+
+#: src/Job/AddDatabaseIndexes.php:69
+msgid "Adding {count} database indexes: {list}"
+msgstr "Ajout de {count} index dans la base de données : {list}"
+
+#: src/Job/AddDatabaseIndexes.php:89
+msgid "Adding index `{index}` on table `{table}`."
+msgstr "Ajout d’un index `{index}` sur la table `{table}`."
+
+#: src/Job/AddDatabaseIndexes.php:99
+msgid "Successfully added index `{index}` on table `{table}`."
+msgstr "Index `{index}` ajouté avec succès dans la table `{table}`."
+
+#: src/Job/AddDatabaseIndexes.php:104
+msgid "Unable to add index `{index}` on table `{table}`: {msg}"
+msgstr ""
+"Impossible d’ajouter un index `{index}` dans la table `{table}` : {msg}"
+
+#: src/Job/AddDatabaseIndexes.php:116
+msgid "Successfully added {count} database indexes: {list}"
+msgstr "{count} index ajoutés avec succès : {list}"
+
+#: src/Validator/Ini.php:38
+msgid "The string is not formatted as ini"
+msgstr "La chaîne n’est pas formaté en ini"
+
+#: src/Validator/Ini.php:39
+msgid "The string is incorrectly formatted"
+msgstr "La chaîne est mal formatée"
+
+#: src/Validator/Ini.php:40
+msgid "The string contains invalid characters like double quotes"
+msgstr ""
+"La chaîne contient des caractères invalides tels que les guillemets droits"
+
+#: src/Validator/Ini.php:41
+msgid "The string contains invalid characters"
+msgstr "La chaîne contient des caractères invalides"
+
+#: src/Validator/Ini.php:42
+msgid "Invalid type given. String expected"
+msgstr "Type incorrect. Chaîne attendue"
+
+#: src/Validator/ReadableDirectory.php:21
+msgid "The path should not contain double dot or be hidden."
+msgstr ""
+"Le chemin du fichier ne doit pas contenir un double point ni être caché."
+
+#: src/Validator/ReadableDirectory.php:22
+msgid "The path does not exist."
+msgstr "Le chemin n’existe pas."
+
+#: src/Validator/ReadableDirectory.php:23
+msgid "The path is not a directory"
+msgstr "Le chemin n’est pas un dossier"
+
+#: src/Validator/ReadableDirectory.php:24
+msgid "The path is not readable"
+msgstr "Le chemin n’est pas lisible"
+
+#: src/Validator/ReadableDirectory.php:25
+msgid "The path is not inside the restricted path"
+msgstr "Le chemin n’est pas à l’intérieur du chemin prévu"
+
+#: src/Form/Element/AbstractGroupBySiteSelect.php:159
+msgid "[No site]"
+msgstr "[Aucun site]"
+
+#: src/Form/Element/IniTextarea.php:142
+msgid "Invalid ini string or values with double quotes"
+msgstr "Chaîne ini invalide ou valeurs avec des guillemets droits"
+
+#: src/Form/Element/IniTextarea.php:186
+msgid "The field {label} has an issue: {msg}"
+msgstr "Le champ {label} a un problème : {msg}"
+
+#: src/Form/Element/FieldsTextarea.php:119
+msgid ""
+"Invalid fields: check the yaml syntax, the field names (ascii, no space), "
+"the types and, for select/radio/multicheckbox, the list of values."
+msgstr ""
+"Champs incorrects : vérifier la syntaxe yaml, les noms de champ (ascii sans "
+"espace), les types et, pour select/radio/multichecbox, la liste des valeurs."
+
+#: src/Form/SendMessageForm.php:87
+msgid "Message"
+msgstr "Message"
+
+#: src/Form/SendMessageForm.php:107
+msgid "Mark not submitted"
+msgstr "Marquer non soumis"
+
+#: src/Form/SendMessageForm.php:122
+msgid "Add myself as"
+msgstr "M’ajouter en"
+
+#: src/Form/SendMessageForm.php:124
+msgid "cc"
+msgstr "cc"
+
+#: src/Form/SendMessageForm.php:125
+msgid "bcc"
+msgstr "ccc"
+
+#: src/Form/SendMessageForm.php:126
+msgid "Reply to"
+msgstr "Répondre à"
+
+#: src/Form/SendMessageForm.php:142
+msgid "Add specific emails as cc"
+msgstr "Ajouter des mails spécifiques en cc"
+
+#: src/Form/SendMessageForm.php:143
+msgid "Use \"=\" to separate multiple emails."
+msgstr "Utiliser « = » pour séparer plusieurs adresses mail."
+
+#: src/Form/SendMessageForm.php:159
+msgid "Add specific emails as bcc"
+msgstr "Ajouter des mails spécifiques en ccc"
+
+#: src/Form/SendMessageForm.php:175
+msgid "Add specific emails as reply-to"
+msgstr "Ajouter des mails spécifiques en répondre-à"
+
+#: src/Form/SendMessageForm.php:190
+msgid "Send message"
+msgstr "Envoyer le message"
+
+#: src/File/Validator.php:29
+msgid ""
+"Error validating \"{filename}\". Cannot store files with the media type "
+"\"{mediatype}\"."
+msgstr ""
+"Erreur lors de la validation de « {filename} ». Il est impossible "
+"d’enregistrer les fichiers avec le type de média « {mediatype} »."
+
+#: src/File/Validator.php:42
+msgid ""
+"Error validating \"{filename}\". Cannot store files with the resolved "
+"extension \"{extension}\"."
+msgstr ""
+"Erreur lors de la validation de « {filename} ». Il est impossible "
+"d’enregistrer les fichiers avec l’extension « {extension} »."
+
+#: src/ManageModuleAndResources.php:93
+msgid ""
+"An error occured when loading vocabulary file \"{vocabulary}\": file has no "
+"json content."
+msgstr ""
+"Une erreur est survenue en chargeant le vocabulaire « {vocabulary} » : le "
+"fichier n’a pas de contenu json."
+
+#: src/ManageModuleAndResources.php:100
+msgid ""
+"An error occured when adding the prefix \"{prefix}\": another vocabulary "
+"exists. Resolve the conflict before installing this module."
+msgstr ""
+"Une erreur est survenue en ajoutant le préfixe « {prefix} » : un autre "
+"vocabulaire existe. Merci de résoudre le conflit avant d’installer ce module."
+
+#: src/ManageModuleAndResources.php:112 src/ManageModuleAndResources.php:865
+msgid ""
+"An error occured when loading custom vocab file \"{file}\": file has no json "
+"content."
+msgstr ""
+"Une erreur est survenue en chargeant le vocabulaire personnalisé "
+"« {file} » : le fichier n’a pas de contenu json."
+
+#: src/ManageModuleAndResources.php:119
+msgid ""
+"A custom vocab exists for \"{name}\". Remove it or rename it before "
+"installing this module."
+msgstr ""
+"Un vocabulaire personnalisé existe pour « {name} » : renommez-le ou "
+"supprimez-le avant d’installer ce module."
+
+#: src/ManageModuleAndResources.php:130
+msgid ""
+"An error occured when loading resource template file \"{file}\": file has no "
+"json content."
+msgstr ""
+"Une erreur est survenue en chargeant le modèle de ressource « {file} » : le "
+"fichier n’a pas de contenu json."
+
+#: src/ManageModuleAndResources.php:137
+msgid ""
+"A resource template exists for {template}. Rename it or remove it before "
+"installing this module."
+msgstr ""
+"Un modèle de ressource nommé « {template} » existe : renommez ou supprimez-"
+"le avant d’installer ce module."
+
+#: src/ManageModuleAndResources.php:426
+msgid "The vocabulary \"{vocabulary}\" was already installed and was kept."
+msgstr "Le vocabulaire « {vocabulary} » a déjà été installé et a été conservé."
+
+#: src/ManageModuleAndResources.php:436
+msgid ""
+"An error occured when adding the prefix \"{prefix}\": another vocabulary "
+"exists with the same prefix. Resolve the conflict before installing this "
+"module."
+msgstr ""
+"Une erreur est survenue lors de l’ajout du préfixe « {prefix} » : un autre "
+"vocabulaire existe avec le même préfixe. Merci de résoudre le conflit avant "
+"d’installer ce module."
+
+#: src/ManageModuleAndResources.php:448
+msgid ""
+"An error occured when adding the prefix \"{prefix}\" and the associated "
+"properties: {message}"
+msgstr ""
+"Une erreur est survenue en ajoutant le préfixe « {prefix} » et les "
+"propriétés associées : {message}"
+
+#: src/ManageModuleAndResources.php:527 src/ManageModuleAndResources.php:536
+msgid ""
+"An error occured when updating vocabulary \"{prefix}\" and the associated "
+"properties: {message}"
+msgstr ""
+"Une erreur est survenue lors de la mise à jour du vocabulaire « {prefix} » "
+"et les propriétés associées : {message}"
+
+#: src/ManageModuleAndResources.php:631
+msgid ""
+"The following \"{name}\" of the vocabulary \"{label}\" were replaced: "
+"{members}"
+msgstr ""
+"Les « {name} » suivants du vocabulaire « {label} » ont été remplacés : "
+"{members}"
+
+#: src/ManageModuleAndResources.php:641
+msgid ""
+"Resources, values and templates were updated, but you may check settings "
+"where the old ones were used."
+msgstr ""
+"Les ressources, valeurs et modèles ont été mis à jour, mais vous pouvez "
+"vérifier les paramètres où les anciennes valeurs étaient utilisées."
+
+#: src/ManageModuleAndResources.php:671
+msgid ""
+"The resource template named \"{template}\" is already available and is "
+"skipped."
+msgstr ""
+"Le modèle de ressource nommé « {template} » est déjà disponible et a été "
+"conservé."
+
+#: src/ManageModuleAndResources.php:877
+msgid "The custom vocab named \"{custom_vocab}\" is not available."
+msgstr ""
+"Le vocabulaire personnalisé nommé « {custom_vocab} » n’est pas disponible."
+
+#: src/ManageModuleAndResources.php:1099
+msgid "The file path {file} does not exist or is empty."
+msgstr "Le fichier {file} n’existe pas ou est vide."
+
+#: src/ManageModuleAndResources.php:1111
+msgid "The file path {file} does not contain a json array."
+msgstr "Le fichier {file} ne contient pas un objet json."
+
+#: src/ManageModuleAndResources.php:1163
+msgid "No file or url set for the vocabulary."
+msgstr "Pas de fichier ou d’url pour le vocabulaire."
+
+#: src/ManageModuleAndResources.php:1172
+msgid "The file \"{file}\" cannot be read. Check the url."
+msgstr "Le fichier « {file} » ne peut pas être lu. Merci de vérifier l’url."
+
+#: src/ManageModuleAndResources.php:1183
+msgid "The file \"{file}\" cannot be read. Check the file."
+msgstr ""
+"Le fichier « {file} » ne peut pas être lu. Merci de vérifier le fichier."
+
+#: src/ManageModuleAndResources.php:1204
+msgid "A vocabulary must have a namespace uri and a prefix."
+msgstr "Un vocabulaire doit avoir une uri pour l’espace de nom et un préfixe."
+
+#: src/TraitModule.php:142 src/TraitModule.php:1309
+msgid "This module requires the module \"{module}\"."
+msgstr "Ce module requiert le module « {module} »."
+
+#: src/TraitModule.php:147
+msgid "This module requires modules \"{modules}\"."
+msgstr "Ce module requiert les modules « {modules} »."
+
+#: src/TraitModule.php:156
+msgid "This module has resources that cannot be installed."
+msgstr "Ce module a des ressources qui ne peuvent pas être installées."
+
+#: src/TraitModule.php:164
+msgid ""
+"This module cannot install its tables, because they exist already. Try to "
+"remove them first."
+msgstr ""
+"Ce module ne peut pas installer ses tables car elles existent déjà. Essayez "
+"de les supprimer manuellement."
+
+#: src/TraitModule.php:673
+msgid "The module removed tables \"{tables}\" from a previous broken install."
+msgstr ""
+"Le module a supprimé les tables \"{tables}\" depuis une installation échouée."
+
+#: src/TraitModule.php:1304
+msgid ""
+"This module requires the module \"{module}\", version {version} or above."
+msgstr ""
+"Ce module requiert le module « {module} », version {version} ou supérieure."
+
+#: src/TraitModule.php:1416
+msgid ""
+"The module \"{module}\" was automatically deactivated because the "
+"dependencies are unavailable."
+msgstr ""
+"Le module « {module} » a été automatiquement désactivé car ses dépendances "
+"ne sont plus disponibles."
+
+#: src/Service/Form/Element/MediaIngesterSelectFactory.php:26
+msgid "Select media ingesters…"
+msgstr "Choisir un ingéreur de média…"
+
+#: src/Service/Form/Element/MediaRendererSelectFactory.php:31
+msgid "Select media renderers…"
+msgstr "Choisir un rendu pour le média…"
+
+#: src/Stdlib/UpgradeJobDispatch.php:103
+msgid ""
+"The job #{job_id} is still starting after the sleep delay. It may need to be "
+"relaunched manually."
+msgstr ""
+"La tâche #{job_id} est toujours en cours de démarrage après le délai "
+"d’attente. Il faudra peut-être la relancer manuellement."
+
+#: src/Stdlib/EasyMeta.php:81
+msgid "annotation"
+msgstr "annotation"
+
+#: src/Stdlib/EasyMeta.php:83
+msgid "concept"
+msgstr "concept"
+
+#: src/Stdlib/EasyMeta.php:84
+msgid "digital object"
+msgstr "objet numérique"
+
+#: src/Stdlib/EasyMeta.php:88
+msgid "resource"
+msgstr "ressource"
+
+#: src/Stdlib/EasyMeta.php:89
+msgid "property"
+msgstr "propriété"
+
+#: src/Stdlib/EasyMeta.php:90
+msgid "resource class"
+msgstr "classe de ressource"
+
+#: src/Stdlib/EasyMeta.php:98
+msgid "annotations"
+msgstr "annotations"
+
+#: src/Stdlib/EasyMeta.php:99
+msgid "assets"
+msgstr "fichiers"
+
+#: src/Stdlib/EasyMeta.php:100
+msgid "concepts"
+msgstr "concepts"
+
+#: src/Stdlib/EasyMeta.php:101
+msgid "digital objects"
+msgstr "objets numériques"
+
+#: src/Stdlib/EasyMeta.php:102
+msgid "items"
+msgstr "contenus"
+
+#: src/Stdlib/EasyMeta.php:103
+msgid "item sets"
+msgstr "collections"
+
+#: src/Stdlib/EasyMeta.php:105
+msgid "resources"
+msgstr "ressources"
+
+#: src/Stdlib/EasyMeta.php:106
+msgid "properties"
+msgstr "propriétés"
+
+#: src/Stdlib/EasyMeta.php:107
+msgid "resource classes"
+msgstr "classes de ressource"
+
+#: src/Stdlib/EasyMeta.php:108
+msgid "resource templates"
+msgstr "modèles de ressource"
+
+#: src/Stdlib/EasyMeta.php:109
+msgid "vocabularies"
+msgstr "vocabulaires"
+
+#: src/Stdlib/EasyMeta.php:110
+msgid "sites"
+msgstr "sites"
+
+#: src/Stdlib/MessagePreparerTrait.php:50
+msgid "Empty message."
+msgstr "Message vide."
+
+#: src/Stdlib/MessagePreparerTrait.php:57
+msgid "Too long message."
+msgstr "Message trop long."
+
+#: src/Stdlib/MessagePreparerTrait.php:77
+msgid "Too long subject."
+msgstr "Sujet trop long."
+
+#: src/Stdlib/DirectoryManager.php:53
+msgid "The directory \"{path}\" cannot be created: {error}."
+msgstr "Le dossier « {path} » ne peut pas être créé : {error}"
+
+#: src/Stdlib/DirectoryManager.php:64
+msgid "The path \"{path}\" is not a readable and writeable directory."
+msgstr ""
+"Le chemin « {path} » n’est pas dans un dossier lisible et inscriptible."
+
+#: src/Stdlib/DirectoryManager.php:75
+msgid "The directory \"{path}\" is not writeable: {error}."
+msgstr "Le dossier « {path} » n’est pas inscriptible : {error}"
+
+#: src/Stdlib/DirectoryManager.php:110
+msgid ""
+"The directory \"{path}\" could not be protected with a .htaccess: {error}."
+msgstr ""
+"Le dossier « {path} » ne peut pas être protégé par un .htaccess : {error}."
+
+#: config/module.config.php:179
+msgid "An error occurred."
+msgstr "Une erreur est survenue."
+
+#: config/module.config.php:183
+msgid "Information"
+msgstr "Information"
+
+#: config/module.config.php:185
+msgid "OK"
+msgstr "OK"
+
+#~ msgid "The directory \"{path}\" is not writeable."
+#~ msgstr "Le dossier « {path} » n’est pas inscriptible."
+
+#~ msgid ""
+#~ "Adding database indexes in background (job {link_job}#{job_id}{link_end}, "
+#~ "{link_log}logs{link_end})."
+#~ msgstr ""
+#~ "Ajout des index dans la base de données en arrière-plan (tâche {link_job}"
+#~ "#{job_id}{link_end}, {link_log}journaux{link_end})."
+
+#~ msgid "A background job has been started to add database indexes."
+#~ msgstr ""
+#~ "Une tâche en arrière plan a été lancée pour ajouter des index à la base "
+#~ "de données."
+
+#~ msgid "Some indexes will be added to tables to improve performance: {list}."
+#~ msgstr ""
+#~ "Certains index seront ajoutés aux tables pour améliorer la performance : "
+#~ "{list}."
+
+#~ msgid "Some indexes were added to tables to improve performance: {list}."
+#~ msgstr ""
+#~ "Certains index ont été ajoutés aux tables pour améliorer la performance : "
+#~ "{list}."
+
+#~ msgid "Invalid ini string"
+#~ msgstr "Chaîne ini incorrecte"
+
+#, php-format
+#~ msgid ""
+#~ "An error occured when updating vocabulary \"%1$s\" and the associated "
+#~ "properties: %2$s"
+#~ msgstr ""
+#~ "Une erreur est survenue lors de la mise à jour du vocabulaire « %1$s » et "
+#~ "les propriétés associées : %2$s"

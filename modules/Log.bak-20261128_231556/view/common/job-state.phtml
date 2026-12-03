@@ -1,0 +1,76 @@
+<?php
+/**
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var \Omeka\Api\Representation\JobRepresentation|\Omeka\Entity\Job|null $job
+ * @var string|null $state
+ * @var bool $includeCssJs
+ * @var bool $includeJobStatus
+ * @var bool $includeStateLabel
+ * @var bool $inline
+ *
+ * And passed options.
+ */
+
+use Log\Stdlib\JobState;
+
+if (!$job) return;
+
+$plugins = $this->getHelperPluginManager();
+$url = $plugins->get('url');
+$escape = $plugins->get('escapeHtml');
+$translate = $plugins->get('translate');
+$escapeAttr = $plugins->get('escapeHtmlAttr');
+
+if ($includeCssJs) {
+    $assetUrl = $plugins->get('assetUrl');
+    $this->headLink()->appendStylesheet($assetUrl('css/job.css', 'Log'));
+    $this->headScript()->appendFile($assetUrl('js/job.js', 'Log'), 'text/javascript', ['defer' => 'defer']);
+}
+
+$jobId = method_exists($job, 'id') ? $job->id() : $job->getId();
+
+if ($state) {
+    if (JobState::STATES[$state]['processing']) {
+        $jobStateUrl = $url('admin/job-state', ['id' => $jobId]);
+        $jobStateUrlAttr = 'data-job-state-url="' . $jobStateUrl . '"';
+    } else {
+        $jobStateUrlAttr = '';
+    }
+    $stateWarning = $escapeAttr($translate('Warning: The system state may not be reliable on some servers.'));
+    $stateWarning = sprintf(' title="%1$s" aria-label="%1$s"', $stateWarning);
+    $stateIcon = JobState::STATES[$state]['icon'];
+    $stateLabel = $translate(JobState::STATES[$state]['label']);
+    $stateLabelEsc = $escape($stateLabel);
+    $stateLabelEscAttr = $escapeAttr($stateLabel);
+} else {
+    $stateIcon = 'no-state';
+    $stateLabelEsc = $escape($translate('No system state'));
+    $stateLabelEscAttr = $escapeAttr($translate('No system state'));
+}
+?>
+
+<?php if ($state): ?>
+
+<span class="job-state<?= empty($inline) ? '' : ' job-state-inline' ?>" data-job-id="<?= $jobId ?>" data-job-state="<?= $state ?>" <?= $jobStateUrlAttr ?> <?= $stateWarning ?>>
+	<?php if ($includeJobStatus): ?>
+    <span class="job-status-label" data-job-id="<?= $job->id() ?>"><?= $translate($job->status()) ?></span>
+	<?php endif; ?>
+    <?php if ($includeStateLabel): ?>
+    <span class="system-state-label"><?= $stateLabelEsc ?></span>
+    <?php endif; ?>
+    <span class="system-state-icon <?= $stateIcon ?>" role="img" title="<?= $stateLabelEscAttr ?>" aria-label="<?= $stateLabelEscAttr ?>"></span>
+</span>
+
+<?php else: ?>
+
+<span class="job-state<?= empty($inline) ? '' : ' job-state-inline' ?>" data-job-id="<?= $jobId ?>">
+	<?php if ($includeJobStatus): ?>
+    <span class="job-status-label" data-job-id="<?= $job->id() ?>"><?= $escape($translate($job->status())) ?></span>
+	<?php endif; ?>
+    <?php if ($includeStateLabel): ?>
+    <span class="system-state-label"><?= $stateLabelEsc ?></span>
+    <?php endif; ?>
+    <span class="system-state-icon no-state" role="img" title="<?= $stateLabelEscAttr ?>" aria-label="<?= $stateLabelEscAttr ?>"></span>
+</span>
+
+<?php endif; ?>

@@ -1,0 +1,229 @@
+<?php
+/**
+ * Page d'accueil — The Institution
+ *
+ * Hero + composer IA + 3 dernières fiches + 3 dernières études + stats.
+ * Les items « Fiche » et « Étude » sont chargés via l'API Omeka.
+ */
+$site = $this->currentSite();
+$api = $this->api();
+
+// Récupère les 3 dernières fiches (classe mvt:Fiche) et 3 dernières études.
+// L'API Omeka S ne connaît pas `resource_class_label` : il faut passer par
+// l'ID numérique de la classe, obtenu via une recherche par terme.
+$fiches = [];
+$etudes = [];
+$ficheClassId = null;
+try {
+    $classes = $api->search('resource_classes', ['term' => 'mvt:Fiche', 'limit' => 1])->getContent();
+    if (!empty($classes)) {
+        $ficheClassId = $classes[0]->id();
+    }
+} catch (\Throwable $e) {}
+
+if ($ficheClassId) {
+    try {
+        $fichesResponse = $api->search('items', [
+            'site_id' => $site->id(),
+            'resource_class_id' => $ficheClassId,
+            'sort_by' => 'created',
+            'sort_order' => 'desc',
+            'limit' => 3,
+        ]);
+        $fiches = $fichesResponse->getContent();
+    } catch (\Throwable $e) {}
+}
+
+try {
+    $etudesResponse = $api->search('items', [
+        'site_id' => $site->id(),
+        'sort_by' => 'created',
+        'sort_order' => 'desc',
+        'limit' => 3,
+    ]);
+    $etudes = $etudesResponse->getContent();
+} catch (\Throwable $e) {}
+
+// Stats
+$countFiches = 0;
+if ($ficheClassId) {
+    try {
+        $countFiches = $api->search('items', [
+            'site_id' => $site->id(),
+            'resource_class_id' => $ficheClassId,
+            'limit' => 0,
+        ])->getTotalResults();
+    } catch (\Throwable $e) {}
+}
+$totalItems = 0;
+try {
+    $totalItems = $api->search('items', ['site_id' => $site->id(), 'limit' => 0])
+        ->getTotalResults();
+} catch (\Throwable $e) {}
+?>
+
+<section class="hero">
+    <div class="container-hero">
+        <div class="badge-pill">
+            <span class="dot" aria-hidden="true"></span>
+            <span data-i18n data-i18n-fr="Assistant IA disponible" data-i18n-en="AI Assistant available">
+                Assistant IA disponible
+            </span>
+            <kbd>⌘K</kbd>
+        </div>
+        <h1>
+            <span data-i18n data-i18n-fr="La doctrine" data-i18n-en="Doctrine">La doctrine</span><br>
+            <span class="grad" data-i18n data-i18n-fr="au clair." data-i18n-en="made clear.">au clair.</span>
+        </h1>
+        <p class="lead" data-i18n
+           data-i18n-fr="Explorez la Ligne de l'Humanité, les enseignements du mouvement et les études prophétiques. L'assistant répond en citant ses sources."
+           data-i18n-en="Explore the Line of Humanity, movement teachings and prophetic studies. The assistant answers with cited sources.">
+            Explorez la Ligne de l'Humanité, les enseignements du mouvement et les études prophétiques.
+            L'assistant répond en citant ses sources.
+        </p>
+
+        <form class="composer-wrap composer-form" method="get" action="<?= $this->url('ai-librarian/ask') ?>">
+            <div class="composer">
+                <div class="row">
+                    <textarea name="q" rows="1"
+                              data-i18n-placeholder
+                              data-i18n-placeholder-fr="Posez votre question..."
+                              data-i18n-placeholder-en="Ask your question..."
+                              placeholder="Posez votre question..."
+                              aria-label="<?= $this->translate('Question') ?>"></textarea>
+                    <button type="submit" class="btn-primary">
+                        <span data-i18n data-i18n-fr="Interroger" data-i18n-en="Ask">Interroger</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M13 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div class="suggestions">
+            <button type="button" class="chip"
+                    data-suggest="Qui est le premier président du septième royaume ?">
+                Premier président du 7e royaume ?
+            </button>
+            <button type="button" class="chip"
+                    data-suggest="Quelles sont les étapes de la Ligne de l'Humanité ?">
+                Les étapes de la Ligne de l'Humanité
+            </button>
+            <button type="button" class="chip"
+                    data-suggest="Que dit le mouvement sur la Loi du Dimanche ?">
+                Loi du Dimanche
+            </button>
+        </div>
+
+        <div class="stats-float">
+            <div class="stat">
+                <div class="stat-value"><span class="grad"><?= $totalItems ?></span></div>
+                <div class="stat-label" data-i18n data-i18n-fr="Documents" data-i18n-en="Documents">Documents</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value"><span class="grad"><?= $countFiches ?></span>+</div>
+                <div class="stat-label" data-i18n data-i18n-fr="Fiches" data-i18n-en="Sheets">Fiches</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">RAG</div>
+                <div class="stat-label" data-i18n data-i18n-fr="Recherche hybride" data-i18n-en="Hybrid search">
+                    Recherche hybride
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<?php if (!empty($fiches)): ?>
+<section class="block">
+    <div class="container">
+        <div class="section-eyebrow"><span data-i18n data-i18n-fr="Synthèses" data-i18n-en="Syntheses">Synthèses</span></div>
+        <div class="section-h">
+            <h2>
+                <span data-i18n data-i18n-fr="Les fiches" data-i18n-en="Sheets">Les fiches</span>
+                <em data-i18n data-i18n-fr="doctrinales." data-i18n-en="doctrinal.">doctrinales.</em>
+            </h2>
+            <a href="<?= $site->siteUrl($site->slug()) ?>/item?resource_class_id[]=<?= (int)$ficheClassId ?>" class="link-cta">
+                <span data-i18n data-i18n-fr="Toutes les fiches" data-i18n-en="All sheets">Toutes les fiches</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        <div class="cards">
+            <?php foreach ($fiches as $item): ?>
+                <?php
+                    $title = $item->displayTitle();
+                    $desc = $item->displayDescription();
+                    $date = $item->value('dcterms:date') ?: $item->value('dcterms:issued');
+                    $version = $item->value('dcterms:hasVersion');
+                    $url = $item->siteUrl($site->slug());
+                ?>
+                <a href="<?= $this->escapeHtml($url) ?>" class="card">
+                    <div class="card-head">
+                        <span class="card-tag">Fiche<?= $version ? ' · v' . $this->escapeHtml((string)$version) : '' ?></span>
+                        <span><?= $date ? $this->escapeHtml((string)$date) : '' ?></span>
+                    </div>
+                    <h3><?= $this->escapeHtml($title) ?></h3>
+                    <?php if ($desc): ?><p><?= $this->escapeHtml((string)$desc) ?></p><?php endif; ?>
+                    <div class="card-meta">
+                        <span data-i18n data-i18n-fr="Voir la fiche" data-i18n-en="View sheet">Voir la fiche</span>
+                        <span style="margin-left: auto;">→</span>
+                    </div>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<?php if (!empty($etudes)): ?>
+<section class="block">
+    <div class="container">
+        <div class="section-eyebrow"><span data-i18n data-i18n-fr="Dernières entrées" data-i18n-en="Latest">Dernières entrées</span></div>
+        <div class="section-h">
+            <h2>
+                <span data-i18n data-i18n-fr="Enseignements" data-i18n-en="Teachings">Enseignements</span>
+                <em data-i18n data-i18n-fr="récents." data-i18n-en="recent.">récents.</em>
+            </h2>
+            <a href="<?= $site->siteUrl($site->slug()) ?>/item" class="link-cta">
+                <span data-i18n data-i18n-fr="Parcourir tout" data-i18n-en="Browse all">Parcourir tout</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+        <div class="cards">
+            <?php foreach ($etudes as $item): ?>
+                <?php
+                    $title = $item->displayTitle();
+                    $desc = $item->displayDescription();
+                    $date = $item->value('dcterms:date');
+                    $creator = $item->value('dcterms:creator');
+                    $class = $item->resourceClass();
+                    $classLabel = $class ? $class->label() : 'Item';
+                    $url = $item->siteUrl($site->slug());
+                ?>
+                <a href="<?= $this->escapeHtml($url) ?>" class="card">
+                    <div class="card-head">
+                        <span class="card-tag"><?= $this->escapeHtml($classLabel) ?></span>
+                        <span><?= $date ? $this->escapeHtml((string)$date) : '' ?></span>
+                    </div>
+                    <h3><?= $this->escapeHtml($title) ?></h3>
+                    <?php if ($desc): ?><p><?= $this->escapeHtml((string)$desc) ?></p><?php endif; ?>
+                    <div class="card-meta">
+                        <?php if ($creator): ?>
+                            <span><?= $this->escapeHtml((string)$creator) ?></span>
+                        <?php endif; ?>
+                        <span style="margin-left: auto;">→</span>
+                    </div>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>

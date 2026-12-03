@@ -37,14 +37,42 @@ class CorpusIndexer
     private Connection $connection;
     private EmbeddingProviderInterface $embeddingProvider;
 
+    /** Connexion Postgres/pgvector (optionnelle). Si présente, chaque
+     *  réindexation d'item synchronise aussi la table `embeddings` pgvector
+     *  utilisée par la recherche vectorielle (AnswerService::vectorSearch).
+     *
+     *  Sans ce miroir, les nouveaux chunks vivent uniquement dans MySQL
+     *  (`ai_librarian_chunk`) tandis que pgvector conserve les anciens
+     *  vecteurs : la recherche continue à répondre avec l'ancien contenu
+     *  jusqu'à ce qu'un sync manuel intervienne (sync_items_to_pgvector.php).
+     *
+     *  Cf. tâche #36. */
+    private ?\PDO $pgvectorConnection;
+
+    /** V2.0.8 — Store des syntheses doctrinales. Si injecte, chaque reindexation
+     *  d'item cascade une invalidation sur les syntheses qui citaient cet item.
+     *  Optionnel : null = pas d'invalidation (ex. premier import). */
+    private ?SynthesisStore $synthesisStore = null;
+
     public function __construct(
         ApiManager $api,
         Connection $connection,
-        EmbeddingProviderInterface $embeddingProvider
+        EmbeddingProviderInterface $embeddingProvider,
+        ?\PDO $pgvectorConnection = null
     ) {
         $this->api = $api;
         $this->connection = $connection;
         $this->embeddingProvider = $embeddingProvider;
+        $this->pgvectorConnection = $pgvectorConnection;
+    }
+
+    /**
+     * V2.0.8 — cablage optionnel du SynthesisStore. Appele depuis la factory
+     *  si la table ai_librarian_synthesis est deployee ; sinon ignore.
+     */
+    public function setSynthesisStore(?SynthesisStore $store): void
+    {
+        $this->synthesisStore = $store;
     }
 
     /**
@@ -99,6 +127,12 @@ class CorpusIndexer
             ['item_id' => $item->id()]
         );
 
+        // V2.0.8 : invalidation en cascade des syntheses doctrinales.
+        // Toute synthese qui citait cet item (sources_item_ids) devient
+        // potentiellement obsolete puisque le contenu source a change.
+        // Le dashboard admin pourra ensuite les re-valider ou les retirer.
+        $this->invalidateDependentSyntheses($item->id());
+
         if (trim($text) === '') {
             return;
         }
@@ -108,9 +142,25 @@ class CorpusIndexer
             return;
         }
 
-        $vectors = $this->embeddingProvider->embedBatch($chunks);
+        // V2.2 - CONTEXTUAL RETRIEVAL (Anthropic Recipe).
+        //  On prefixe chaque chunk avec un contexte local : titre + enseignant
+        //  + date de l'etude, pour que l'embedding du chunk porte deja la
+        //  provenance et que le top-K soit plus discriminant quand plusieurs
+        //  etudes parlent du meme concept.
+        //
+        //  Le contexte est stocke avec le chunk (donc disponible au moment du
+        //  rendu), et il est inclus dans le texte vectorise.
+        $contextPrefix = $this->buildContextualPrefix($item);
+        $chunksForEmbedding = [];
+        foreach ($chunks as $c) {
+            $chunksForEmbedding[] = $contextPrefix . "\n\n" . $c;
+        }
+
+        $vectors = $this->embeddingProvider->embedBatch($chunksForEmbedding);
         $providerName = $this->embeddingProvider->name();
 
+        // Capture les chunk_id nouvellement insérés pour propager dans pgvector.
+        $newChunkIds = [];
         foreach ($chunks as $index => $chunk) {
             $this->connection->executeStatement(
                 'INSERT INTO ai_librarian_chunk
@@ -124,6 +174,141 @@ class CorpusIndexer
                     'embedding_provider' => $providerName,
                 ]
             );
+            $newChunkIds[$index] = (int) $this->connection->lastInsertId();
+        }
+
+        // Sync vers pgvector — sinon la recherche vectorielle continue de servir
+        // les anciens vecteurs et le nouveau contenu ne remonte jamais.
+        $this->syncItemToPgvector($item->id(), $newChunkIds, $vectors, $providerName);
+    }
+
+    /**
+     * V2.2 - Construit un prefixe contextuel qui sera ajoute a chaque chunk
+     *  avant embedding + stockage. Le prefixe porte le titre + enseignant +
+     *  date detectes, pour que :
+     *   - l'embedding soit discriminant entre etudes du meme sujet
+     *   - au moment du retrieval, l'IA voie la provenance avant de lire le chunk
+     *
+     *  Format court et stable (pas de LLM, pour que le reindex soit rapide).
+     */
+    private function buildContextualPrefix(ItemRepresentation $item): string
+    {
+        $title = $item->displayTitle();
+        $parts = [];
+        $parts[] = '[Etude : ' . $title . ']';
+
+        // Detection enseignant via patterns dans le titre (meme logique que
+        // AnswerService::TEACHER_PATTERNS_PRIMARY)
+        $titleLower = mb_strtolower($title, 'UTF-8');
+        $teacher = null;
+        foreach (['parminder' => 'Parminder Biant', 'biant' => 'Parminder Biant',
+                  '-pb-' => 'Parminder Biant', '_pb_' => 'Parminder Biant',
+                  'curtis' => 'Curtis Robinson', 'robinson' => 'Curtis Robinson',
+                  '-cr-' => 'Curtis Robinson', '_cr_' => 'Curtis Robinson',
+                  'blessing' => 'Blessing Noah', 'noah' => 'Blessing Noah',
+                  '-bn-' => 'Blessing Noah', '_bn_' => 'Blessing Noah',
+                  'terrie' => 'Terrie (enseignant historique)',
+                  'tess' => 'Tess (enseignant historique)',
+                  'pedro' => 'Pedro (enseignant historique)',
+                  'elena' => 'Elena (enseignant historique)'] as $pat => $name) {
+            if (strpos($titleLower, $pat) !== false) {
+                $teacher = $name;
+                break;
+            }
+        }
+        if ($teacher) $parts[] = '[Enseignant : ' . $teacher . ']';
+
+        // Detection date (YYYY-MM-DD au debut, format usuel des titres)
+        if (preg_match('/\b(20\d{2})[-_\/](\d{2})[-_\/](\d{2})\b/', $title, $m)) {
+            $parts[] = '[Date : ' . $m[1] . '-' . $m[2] . '-' . $m[3] . ']';
+        } elseif (preg_match('/\b(20\d{2})\b/', $title, $m)) {
+            $parts[] = '[Annee : ' . $m[1] . ']';
+        }
+
+        return implode(' ', $parts);
+    }
+
+    /**
+     * V2.0.8 — Marque obsoletes toutes les syntheses qui citent $itemId.
+     *  Silencieux si SynthesisStore n'est pas cable ou si la table n'existe
+     *  pas encore (deploiement incremental).
+     */
+    private function invalidateDependentSyntheses(int $itemId): void
+    {
+        if ($this->synthesisStore === null) {
+            return;
+        }
+        try {
+            $ids = $this->synthesisStore->findSynthesesCitingItem($itemId);
+            foreach ($ids as $synthId) {
+                $this->synthesisStore->markObsolete(
+                    $synthId,
+                    sprintf('item #%d reindexe (CorpusIndexer)', $itemId)
+                );
+            }
+            if (!empty($ids)) {
+                error_log(sprintf(
+                    '[CorpusIndexer] V2.0.8 : %d synthese(s) marquee(s) obsolete(s) suite a reindex item #%d',
+                    count($ids), $itemId
+                ));
+            }
+        } catch (\Throwable $e) {
+            // Table absente ou autre : non bloquant pour l'indexation.
+            error_log(sprintf(
+                '[CorpusIndexer] V2.0.8 invalidation skipped for item #%d : %s',
+                $itemId, $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * Réplique dans la table pgvector `embeddings` les chunks fraîchement
+     * insérés dans MySQL. No-op si pgvector n'est pas injecté (config sans
+     * VECTORS_HOST). Transactionnel : DELETE + INSERT dans une même TX pour
+     * éviter que la recherche voie un état incohérent (0 chunks) le temps
+     * de la mise à jour.
+     *
+     * @param int         $itemId
+     * @param array<int, int>   $chunkIds  index → chunk_id MySQL
+     * @param array<int, float[]> $vectors index → embedding
+     */
+    private function syncItemToPgvector(int $itemId, array $chunkIds, array $vectors, string $providerName): void
+    {
+        if ($this->pgvectorConnection === null) {
+            return; // Config sans pgvector : la recherche tombera sur le fallback MySQL.
+        }
+
+        $this->pgvectorConnection->beginTransaction();
+        try {
+            $delete = $this->pgvectorConnection->prepare(
+                'DELETE FROM embeddings WHERE item_id = :id'
+            );
+            $delete->execute(['id' => $itemId]);
+
+            $insert = $this->pgvectorConnection->prepare(
+                'INSERT INTO embeddings (chunk_id, item_id, embedding, embedding_provider)
+                 VALUES (:chunk_id, :item_id, :embedding::vector, :provider)'
+            );
+
+            foreach ($chunkIds as $index => $chunkId) {
+                $insert->execute([
+                    'chunk_id'  => $chunkId,
+                    'item_id'   => $itemId,
+                    'embedding' => '[' . implode(',', $vectors[$index]) . ']',
+                    'provider'  => $providerName,
+                ]);
+            }
+
+            $this->pgvectorConnection->commit();
+        } catch (\Throwable $e) {
+            $this->pgvectorConnection->rollBack();
+            // On loggue mais on ne relance pas : le chunk MySQL est valide,
+            // seule la sync pgvector a échoué. Le script standalone
+            // sync_items_to_pgvector.php peut rattraper au besoin.
+            error_log(sprintf(
+                '[CorpusIndexer] pgvector sync failed for item #%d: %s',
+                $itemId, $e->getMessage()
+            ));
         }
     }
 
@@ -140,9 +325,19 @@ class CorpusIndexer
         $parts = [$item->displayTitle()];
         $seen = []; // dédup exact string pour éviter abstract == description
 
-        foreach (['dcterms:abstract', 'dcterms:description', 'mvt:messageCle'] as $term) {
+        // bibo:content ajouté : porte le texte intégral des Fiches doctrinales
+        // (import Google Drive .md) et des PDF batch (import_pdfs_batch.php).
+        // Sans ce champ, la classe mvt:Fiche et tous les items importés en
+        // 2026-08+ ne produisaient qu'1 chunk (le titre), rendant leur
+        // contenu invisible à la recherche RAG.
+        foreach (['dcterms:abstract', 'dcterms:description', 'bibo:content', 'mvt:messageCle'] as $term) {
             foreach ($item->value($term, ['all' => true]) as $value) {
                 $text = (string) $value;
+                // bibo:content est stocké en HTML : on strip balises + entities
+                // avant le cleanText (qui suppose du texte pur).
+                if ($term === 'bibo:content') {
+                    $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                }
                 $cleaned = $this->cleanText($text);
                 if ($cleaned === '') {
                     continue;
@@ -197,9 +392,89 @@ class CorpusIndexer
     }
 
     /**
+     * V2.2 - Decoupage SEMANTIQUE.
+     *  On decoupe d'abord sur les marqueurs de section (lignes en MAJ, titres
+     *  Markdown, double saut de ligne, bullets), on groupe en paragraphes, et
+     *  on construit des chunks qui respectent la frontiere semantique naturelle.
+     *  Fallback sur le decoupage caracteres si aucune structure detectee.
+     *
+     *  Resultat : un chunk = un paragraphe ou un petit groupe de paragraphes
+     *  coherents (= une unite argumentative), pas 400 caracteres arbitraires
+     *  qui coupent au milieu d'une demonstration.
+     *
      * @return string[]
      */
     private function splitIntoChunks(string $text): array
+    {
+        // On preserve les sauts de ligne doubles (frontieres de paragraphes)
+        // avant de normaliser les autres espaces.
+        $text = trim($text);
+        if ($text === '') return [];
+        // Normalise CRLF -> LF, puis compresse espaces/tabs mais garde \n
+        $text = str_replace(["\r\n", "\r"], "\n", $text);
+        $text = preg_replace('/[ \t]+/u', ' ', $text);
+        $text = preg_replace('/\n{3,}/u', "\n\n", $text);
+
+        $length = mb_strlen($text, 'UTF-8');
+        if ($length <= self::CHUNK_SIZE) {
+            return [$text];
+        }
+
+        // Phase 1 : eclate en unites semantiques (paragraphes separes par \n\n)
+        $paragraphs = preg_split('/\n{2,}/u', $text);
+        $paragraphs = array_values(array_filter(array_map('trim', $paragraphs), fn($p) => $p !== ''));
+
+        // Si aucune structure de paragraphes (texte en un bloc), fallback au mode caracteres
+        if (count($paragraphs) <= 1) {
+            return $this->splitIntoCharChunks($text);
+        }
+
+        // Phase 2 : regroupe les paragraphes en chunks de taille cible.
+        // Objectif : approche 1.5x CHUNK_SIZE pour garder des unites argumentatives
+        // completes (un chunk = une sous-section, pas une phrase isolee).
+        $targetSize = (int) (self::CHUNK_SIZE * 1.5);  // 600 car cible
+        $maxSize = self::CHUNK_SIZE * 3;               // 1200 car max absolu
+
+        $chunks = [];
+        $current = '';
+        foreach ($paragraphs as $p) {
+            $pLen = mb_strlen($p, 'UTF-8');
+            $curLen = mb_strlen($current, 'UTF-8');
+
+            // Paragraphe trop grand a lui seul : on l'eclate au mode caracteres
+            if ($pLen > $maxSize) {
+                if ($current !== '') {
+                    $chunks[] = $current;
+                    $current = '';
+                }
+                foreach ($this->splitIntoCharChunks($p) as $sub) {
+                    $chunks[] = $sub;
+                }
+                continue;
+            }
+
+            // Si ajouter ce paragraphe depasse la cible et qu'on a deja du contenu, flush
+            if ($current !== '' && ($curLen + $pLen + 2) > $targetSize) {
+                $chunks[] = $current;
+                $current = $p;
+            } else {
+                $current = $current === '' ? $p : $current . "\n\n" . $p;
+            }
+        }
+        if ($current !== '') {
+            $chunks[] = $current;
+        }
+
+        return $chunks;
+    }
+
+    /**
+     * V2.2 - Decoupage caracteres (ancien algo), utilise en fallback quand
+     * aucune structure semantique n'est detectable (texte OCR brut d'un bloc).
+     *
+     * @return string[]
+     */
+    private function splitIntoCharChunks(string $text): array
     {
         $text = preg_replace('/\s+/u', ' ', trim($text));
         $length = mb_strlen($text, 'UTF-8');

@@ -1,0 +1,151 @@
+<?php
+/**
+ * Assistant IA — page de réponse (override thème)
+ *
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var string $query
+ * @var array|null $answer   ['answer' => string, 'sources' => [...]]
+ *
+ * Layout à 2 colonnes : question + réponse Claude à gauche,
+ * sources cliquables à droite (sticky).
+ */
+$this->headTitle($this->translate('Réponse') . ' — ' . $query);
+$site = $this->currentSite();
+
+// Convertit les marqueurs [Source N] en <a class="cite"> cliquables
+$renderAnswerHtml = function (string $text): string {
+    $text = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    // Titres markdown simples
+    $text = preg_replace('/^### (.+)$/m', '<h3>$1</h3>', $text);
+    $text = preg_replace('/^## (.+)$/m', '<h2>$1</h2>', $text);
+    // Gras / italique
+    $text = preg_replace('/\*\*(.+?)\*\*/', '<strong>$1</strong>', $text);
+    $text = preg_replace('/(?<!\*)\*(?!\*)([^*]+?)\*(?!\*)/', '<em>$1</em>', $text);
+    // Blockquote
+    $text = preg_replace('/^&gt; (.+)$/m', '<blockquote>$1</blockquote>', $text);
+    // Citations [Source N] → chip
+    $text = preg_replace_callback(
+        '/\[Source\s+(\d+)\]/i',
+        function ($m) {
+            return '<a href="#source-' . $m[1] . '" class="cite">' . $m[1] . '</a>';
+        },
+        $text
+    );
+    // Paragraphes
+    $blocks = preg_split('/\n{2,}/', trim($text));
+    $out = '';
+    foreach ($blocks as $b) {
+        $b = trim($b);
+        if ($b === '') continue;
+        if (preg_match('/^<(h2|h3|blockquote|ul|ol)/', $b)) {
+            $out .= $b . "\n";
+        } else {
+            $out .= '<p>' . nl2br($b) . "</p>\n";
+        }
+    }
+    return $out;
+};
+?>
+
+<section style="padding: 48px 0;">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="<?= $this->translate('Fil d\'Ariane') ?>">
+            <a href="<?= $site ? $site->siteUrl() : $this->url('top') ?>"
+               data-i18n data-i18n-fr="Accueil" data-i18n-en="Home">Accueil</a>
+            <span class="sep">/</span>
+            <a href="<?= $this->url('ai-librarian') ?>"
+               data-i18n data-i18n-fr="Assistant IA" data-i18n-en="AI Assistant">Assistant IA</a>
+            <span class="sep">/</span>
+            <span data-i18n data-i18n-fr="Réponse" data-i18n-en="Answer">Réponse</span>
+        </nav>
+
+        <?php if ($query): ?>
+            <div class="question-card">
+                <div class="avatar">D</div>
+                <div class="question-content"><?= $this->escapeHtml($query) ?></div>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($answer === null): ?>
+            <div class="answer-card">
+                <div class="answer-body">
+                    <p style="color: var(--text-3);"
+                       data-i18n data-i18n-fr="Aucune question posée pour l'instant."
+                       data-i18n-en="No question asked yet.">
+                        Aucune question posée pour l'instant.
+                    </p>
+                </div>
+            </div>
+        <?php else: ?>
+            <div class="answer-layout">
+                <div class="answer-card">
+                    <div class="answer-body">
+                        <?= $renderAnswerHtml((string)$answer['answer']) ?>
+                    </div>
+                </div>
+
+                <aside class="item-side">
+                    <div class="side-card">
+                        <div class="side-card-title">
+                            <span data-i18n data-i18n-fr="Sources citées" data-i18n-en="Cited sources">Sources citées</span>
+                            <span class="count"><?= count($answer['sources'] ?? []) ?></span>
+                        </div>
+                        <?php foreach ($answer['sources'] as $i => $source): ?>
+                            <?php
+                                $n = $i + 1;
+                                $sTitle = $source['title'] ?? ('Source ' . $n);
+                                $sExcerpt = $source['excerpt'] ?? ($source['snippet'] ?? '');
+                                $sUrl = null;
+                                if (!empty($source['itemId']) && $site) {
+                                    $sUrl = $site->siteUrl($site->slug()) . '/item/' . $source['itemId'];
+                                } elseif (!empty($source['id']) && $site) {
+                                    $sUrl = $site->siteUrl($site->slug()) . '/item/' . $source['id'];
+                                }
+                                $sClass = $source['resourceClass'] ?? '';
+                            ?>
+                            <a id="source-<?= $n ?>"
+                               href="<?= $sUrl ? $this->escapeHtml($sUrl) : '#' ?>"
+                               class="source-item">
+                                <span class="source-num"><?= $n ?></span>
+                                <div class="source-title"><?= $this->escapeHtml($sTitle) ?></div>
+                                <?php if ($sExcerpt): ?>
+                                    <div class="source-excerpt"><?= $this->escapeHtml((string)$sExcerpt) ?></div>
+                                <?php endif; ?>
+                                <?php if ($sClass === 'Article / Ouvrage'): ?>
+                                    <div style="margin-top: 8px; font-family: var(--font-mono);
+                                                font-size: 10px; color: var(--accent-amber);
+                                                text-transform: uppercase; letter-spacing: 0.06em;">
+                                        <span data-i18n data-i18n-fr="Source externe reproduite"
+                                              data-i18n-en="External source reproduced">Source externe reproduite</span>
+                                    </div>
+                                <?php endif; ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                </aside>
+            </div>
+        <?php endif; ?>
+
+        <div style="margin-top: 40px;">
+            <form class="composer-wrap" method="get" action="<?= $this->url('ai-librarian/ask') ?>">
+                <div class="composer">
+                    <div class="row">
+                        <textarea name="q" rows="1"
+                                  data-i18n-placeholder
+                                  data-i18n-placeholder-fr="Question suivante..."
+                                  data-i18n-placeholder-en="Follow-up question..."
+                                  placeholder="Question suivante..."
+                                  aria-label="<?= $this->translate('Question suivante') ?>"></textarea>
+                        <button type="submit" class="btn-primary">
+                            <span data-i18n data-i18n-fr="Interroger" data-i18n-en="Ask">Interroger</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14M13 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

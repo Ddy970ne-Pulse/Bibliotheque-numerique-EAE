@@ -1,0 +1,697 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-01-14 08:18+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: data/scripts/upgrade.php:42 Module.php:33
+#, php-format
+msgid "The module %1$s should be upgraded to version %2$s or later."
+msgstr ""
+
+#: src/Controller/Admin/IndexController.php:117
+#: src/Controller/Admin/IndexController.php:126
+#, php-format
+msgid "%s (copy)"
+msgstr ""
+
+#: src/Stdlib/Mapper.php:970
+msgid "false"
+msgstr ""
+
+#: src/Stdlib/Mapper.php:972
+msgid "off"
+msgstr ""
+
+#: src/Stdlib/Mapper.php:973
+msgid "true"
+msgstr ""
+
+#: src/Stdlib/Mapper.php:975
+msgid "on"
+msgstr ""
+
+#: view/mapper/admin/index/add.phtml:31 view/mapper/admin/index/add.phtml:34
+msgid "Create new mapping"
+msgstr ""
+
+#: view/mapper/admin/index/add.phtml:31 view/mapper/admin/index/browse.phtml:26
+#: view/mapper/admin/index/delete.phtml:22
+#: view/mapper/admin/index/edit.phtml:35 view/mapper/admin/index/show.phtml:35
+msgid "Mapper"
+msgstr ""
+
+#: view/mapper/admin/index/browse.phtml:26
+msgid "Mappings"
+msgstr ""
+
+#: view/mapper/admin/index/browse.phtml:30
+msgid "Add new mapping"
+msgstr ""
+
+#: view/mapper/admin/index/browse.phtml:34
+msgid "Configuration of mappings"
+msgstr ""
+
+#: view/mapper/admin/index/browse.phtml:36
+msgid "Configured mappings"
+msgstr ""
+
+#: view/mapper/admin/index/browse.phtml:42
+msgid "Last modified"
+msgstr ""
+
+#: view/mapper/admin/index/browse.phtml:62
+#: view/mapper/admin/index/show.phtml:42
+msgid "Copy"
+msgstr ""
+
+#: view/mapper/admin/index/browse.phtml:88
+msgid "No configured mappings yet."
+msgstr ""
+
+#: view/mapper/admin/index/browse.phtml:93
+msgid "Internal mappings (files on server, to be copied)"
+msgstr ""
+
+#: view/mapper/admin/index/browse.phtml:108
+msgid "Copy as new mapping"
+msgstr ""
+
+#: view/mapper/admin/index/delete.phtml:22
+msgid "Delete mapping"
+msgstr ""
+
+#: view/mapper/admin/index/delete.phtml:25
+#, php-format
+msgid "Delete mapping (%s)"
+msgstr ""
+
+#: view/mapper/admin/index/delete.phtml:26
+msgid "Are you sure you want to delete this mapping?"
+msgstr ""
+
+#: view/mapper/admin/index/edit.phtml:35 view/mapper/admin/index/edit.phtml:38
+msgid "Edit mapping"
+msgstr ""
+
+#: view/mapper/admin/index/show.phtml:35
+msgid "Show mapping"
+msgstr ""
+
+#: data/scripts/upgrade.php:111
+msgid ""
+"Upgraded {count} mapping(s): fixed [mapping]/[default] sections and "
+"normalized syntax."
+msgstr ""
+
+#: data/scripts/upgrade.php:236
+msgid ""
+"Upgraded {count} mapping(s): updated inheritance paths after folder "
+"reorganization."
+msgstr ""
+
+#: data/mapping/automap.php:16
+msgid "owner email"
+msgstr ""
+
+#: data/mapping/automap.php:18
+msgid "id"
+msgstr ""
+
+#: data/mapping/automap.php:20
+msgid "internal id"
+msgstr ""
+
+#: data/mapping/automap.php:22
+msgid "resource"
+msgstr ""
+
+#: data/mapping/automap.php:24
+msgid "resources"
+msgstr ""
+
+#: data/mapping/automap.php:26
+msgid "resource id"
+msgstr ""
+
+#: data/mapping/automap.php:28
+msgid "resource identifier"
+msgstr ""
+
+#: data/mapping/automap.php:30
+msgid "record"
+msgstr ""
+
+#: data/mapping/automap.php:32
+msgid "records"
+msgstr ""
+
+#: data/mapping/automap.php:34
+msgid "record id"
+msgstr ""
+
+#: data/mapping/automap.php:36
+msgid "record identifier"
+msgstr ""
+
+#: data/mapping/automap.php:38
+msgid "resource name"
+msgstr ""
+
+#: data/mapping/automap.php:40
+msgid "resource type"
+msgstr ""
+
+#: data/mapping/automap.php:42
+msgid "record type"
+msgstr ""
+
+#: data/mapping/automap.php:46
+msgid "template"
+msgstr ""
+
+#: data/mapping/automap.php:48
+msgid "item type"
+msgstr ""
+
+#: data/mapping/automap.php:50
+msgid "resource class"
+msgstr ""
+
+#: data/mapping/automap.php:52
+msgid "class"
+msgstr ""
+
+#: data/mapping/automap.php:54
+msgid "visibility"
+msgstr ""
+
+#: data/mapping/automap.php:56
+msgid "public"
+msgstr ""
+
+#: data/mapping/automap.php:64
+msgid "item sets"
+msgstr ""
+
+#: data/mapping/automap.php:66
+msgid "collection"
+msgstr ""
+
+#: data/mapping/automap.php:68 data/mapping/automap.php:84
+msgid "collection name"
+msgstr ""
+
+#: data/mapping/automap.php:70
+msgid "collections"
+msgstr ""
+
+#: data/mapping/automap.php:72
+msgid "item set id"
+msgstr ""
+
+#: data/mapping/automap.php:74
+msgid "collection id"
+msgstr ""
+
+#: data/mapping/automap.php:76
+msgid "item set identifier"
+msgstr ""
+
+#: data/mapping/automap.php:78
+msgid "collection identifier"
+msgstr ""
+
+#: data/mapping/automap.php:80
+msgid "item set title"
+msgstr ""
+
+#: data/mapping/automap.php:82
+msgid "collection title"
+msgstr ""
+
+#: data/mapping/automap.php:86
+msgid "open"
+msgstr ""
+
+#: data/mapping/automap.php:88
+msgid "openness"
+msgstr ""
+
+#: data/mapping/automap.php:92
+msgid "items"
+msgstr ""
+
+#: data/mapping/automap.php:94
+msgid "item id"
+msgstr ""
+
+#: data/mapping/automap.php:96
+msgid "item identifier"
+msgstr ""
+
+#: data/mapping/automap.php:100
+msgid "media id"
+msgstr ""
+
+#: data/mapping/automap.php:102 data/mapping/automap.php:128
+msgid "media source"
+msgstr ""
+
+#: data/mapping/automap.php:104
+msgid "media filename"
+msgstr ""
+
+#: data/mapping/automap.php:106
+msgid "media basename"
+msgstr ""
+
+#: data/mapping/automap.php:108
+msgid "media storage"
+msgstr ""
+
+#: data/mapping/automap.php:110
+msgid "media storage id"
+msgstr ""
+
+#: data/mapping/automap.php:112
+msgid "media hash"
+msgstr ""
+
+#: data/mapping/automap.php:114
+msgid "media sha256"
+msgstr ""
+
+#: data/mapping/automap.php:116
+msgid "media identifier"
+msgstr ""
+
+#: data/mapping/automap.php:120
+msgid "media url"
+msgstr ""
+
+#: data/mapping/automap.php:122
+msgid "media file"
+msgstr ""
+
+#: data/mapping/automap.php:124
+msgid "media html"
+msgstr ""
+
+#: data/mapping/automap.php:126
+msgid "media public"
+msgstr ""
+
+#: data/mapping/automap.php:130
+msgid "file source"
+msgstr ""
+
+#: data/mapping/automap.php:132
+msgid "file storage"
+msgstr ""
+
+#: data/mapping/automap.php:134
+msgid "file hash"
+msgstr ""
+
+#: data/mapping/automap.php:136
+msgid "file sha256"
+msgstr ""
+
+#: data/mapping/automap.php:138
+msgid "storage"
+msgstr ""
+
+#: data/mapping/automap.php:140
+msgid "storage id"
+msgstr ""
+
+#: data/mapping/automap.php:142
+msgid "basename"
+msgstr ""
+
+#: data/mapping/automap.php:144
+msgid "hash"
+msgstr ""
+
+#: data/mapping/automap.php:146
+msgid "sha256"
+msgstr ""
+
+#: data/mapping/automap.php:148
+msgid "html"
+msgstr ""
+
+#: data/mapping/automap.php:150
+msgid "iiif"
+msgstr ""
+
+#: data/mapping/automap.php:152
+msgid "file iiif"
+msgstr ""
+
+#: data/mapping/automap.php:154
+msgid "iiif image"
+msgstr ""
+
+#: data/mapping/automap.php:156
+msgid "iiif presentation"
+msgstr ""
+
+#: data/mapping/automap.php:158
+msgid "iiif_presentation"
+msgstr ""
+
+#: data/mapping/automap.php:160
+msgid "oembed"
+msgstr ""
+
+#: data/mapping/automap.php:162
+msgid "youtube"
+msgstr ""
+
+#: data/mapping/automap.php:164
+msgid "url"
+msgstr ""
+
+#: data/mapping/automap.php:170
+msgid "display name"
+msgstr ""
+
+#: data/mapping/automap.php:172
+msgid "username"
+msgstr ""
+
+#: data/mapping/automap.php:174
+msgid "user name"
+msgstr ""
+
+#: data/mapping/automap.php:176
+msgid "email"
+msgstr ""
+
+#: data/mapping/automap.php:178
+msgid "user email"
+msgstr ""
+
+#: data/mapping/automap.php:180
+msgid "role"
+msgstr ""
+
+#: data/mapping/automap.php:182
+msgid "user role"
+msgstr ""
+
+#: data/mapping/automap.php:184
+msgid "active"
+msgstr ""
+
+#: data/mapping/automap.php:186
+msgid "is active"
+msgstr ""
+
+#: data/mapping/automap.php:192
+msgid "file"
+msgstr ""
+
+#: data/mapping/automap.php:194
+msgid "files"
+msgstr ""
+
+#: data/mapping/automap.php:196
+msgid "filename"
+msgstr ""
+
+#: data/mapping/automap.php:198
+msgid "filenames"
+msgstr ""
+
+#: data/mapping/automap.php:200
+msgid "file name"
+msgstr ""
+
+#: data/mapping/automap.php:202
+msgid "file names"
+msgstr ""
+
+#: data/mapping/automap.php:204
+msgid "upload"
+msgstr ""
+
+#: data/mapping/automap.php:206
+msgid "sideload"
+msgstr ""
+
+#: data/mapping/automap.php:208
+msgid "file sideload"
+msgstr ""
+
+#: data/mapping/automap.php:210
+msgid "dir"
+msgstr ""
+
+#: data/mapping/automap.php:212
+msgid "dir sideload"
+msgstr ""
+
+#: data/mapping/automap.php:214
+msgid "directory"
+msgstr ""
+
+#: data/mapping/automap.php:216
+msgid "directory sideload"
+msgstr ""
+
+#: data/mapping/automap.php:218
+msgid "folder"
+msgstr ""
+
+#: data/mapping/automap.php:220
+msgid "folder sideload"
+msgstr ""
+
+#: data/mapping/automap.php:222
+msgid "sideload dir"
+msgstr ""
+
+#: data/mapping/automap.php:224
+msgid "sideload folder"
+msgstr ""
+
+#: data/mapping/automap.php:232
+msgid "base file name"
+msgstr ""
+
+#: data/mapping/automap.php:234
+msgid "base filename"
+msgstr ""
+
+#: data/mapping/automap.php:238
+msgid "item set query items"
+msgstr ""
+
+#: data/mapping/automap.php:240
+msgid "items query"
+msgstr ""
+
+#: data/mapping/automap.php:245
+msgid "tag"
+msgstr ""
+
+#: data/mapping/automap.php:247
+msgid "tags"
+msgstr ""
+
+#: data/mapping/automap.php:251
+msgid "tagger"
+msgstr ""
+
+#: data/mapping/automap.php:253
+msgid "tag status"
+msgstr ""
+
+#: data/mapping/automap.php:255
+msgid "tag date"
+msgstr ""
+
+#: data/mapping/automap.php:259
+msgid "group"
+msgstr ""
+
+#: data/mapping/automap.php:261
+msgid "groups"
+msgstr ""
+
+#: data/mapping/automap.php:269
+msgid "tile"
+msgstr ""
+
+#: data/mapping/automap.php:271
+msgid "media tile"
+msgstr ""
+
+#: data/mapping/automap.php:279
+msgid "bounds"
+msgstr ""
+
+#: data/mapping/automap.php:281
+msgid "mapping bounds"
+msgstr ""
+
+#: data/mapping/automap.php:292
+msgid "latitude"
+msgstr ""
+
+#: data/mapping/automap.php:294
+msgid "longitude"
+msgstr ""
+
+#: data/mapping/automap.php:296
+msgid "latitude/longitude"
+msgstr ""
+
+#: data/mapping/automap.php:299
+msgid "default latitude"
+msgstr ""
+
+#: data/mapping/automap.php:301
+msgid "default longitude"
+msgstr ""
+
+#: data/mapping/automap.php:303
+msgid "default latitude/longitude"
+msgstr ""
+
+#: data/mapping/automap.php:305
+msgid "default zoom"
+msgstr ""
+
+#: Module.php:79
+msgid "Mapper: Migrated {count} mappings from BulkImport."
+msgstr ""
+
+#: Module.php:85
+msgid "Mapper: Error during migration from BulkImport: {error}"
+msgstr ""
+
+#: src/Mvc/Controller/Plugin/MapperConfigList.php:68
+msgid "User mapping files"
+msgstr ""
+
+#: src/Mvc/Controller/Plugin/MapperConfigList.php:72
+msgid "Module mapping files"
+msgstr ""
+
+#: src/Form/Element/MapperSelect.php:82
+msgid "File mappings"
+msgstr ""
+
+#: src/Form/MappingForm.php:58
+msgid "Mapping (ini, json or xml)"
+msgstr ""
+
+#: src/Form/MappingForm.php:59
+msgid ""
+"Define the mapping using ini, json or xml format. See documentation for "
+"details."
+msgstr ""
+
+#: src/Controller/Admin/IndexController.php:145
+msgid "Mapping successfully saved"
+msgstr ""
+
+#: src/Controller/Admin/IndexController.php:148
+msgid "Save of mapping failed"
+msgstr ""
+
+#: src/Controller/Admin/IndexController.php:200
+msgid "Mapping successfully deleted"
+msgstr ""
+
+#: src/Controller/Admin/IndexController.php:202
+msgid "Delete of mapping failed"
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:101
+msgid "Stylesheet not found: {stylesheet}."
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:109
+msgid "Stylesheet not readable: {stylesheet}."
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:124
+msgid "The remote file {url} is not readable or empty."
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:132
+msgid "The input file {filepath} is not readable or empty."
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:169
+msgid "The xml content is empty."
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:183
+msgid "Unable to create a temporary input file."
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:194
+msgid "Unable to create a temporary stylesheet file."
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:309
+msgid "Php xsl extension is not loaded."
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:317 src/Stdlib/ProcessXslt.php:449
+msgid "Unable to create a temporary file."
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:340
+msgid "Xsl import error for {input} with {sheet}: {errors}"
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:357 src/Stdlib/ProcessXslt.php:371
+#: src/Stdlib/ProcessXslt.php:472 src/Stdlib/ProcessXslt.php:484
+msgid "Xsl transformation error for {input} with {sheet}: {errors}"
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:401
+msgid ""
+"Could not load {filepath}. Check access rights for this folder and sub-"
+"folders. {errors}"
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:410
+msgid "The file {filepath} is empty."
+msgstr ""
+
+#: src/Stdlib/ProcessXslt.php:425
+msgid "Invalid xml in {file}: {errors}"
+msgstr ""
+
+#: src/Stdlib/MapperConfig.php:1075
+msgid ""
+"Mapping \"{name}\": The [default] section is deprecated. Move its content to "
+"[maps] section. Maps without a source path are automatically treated as "
+"default maps."
+msgstr ""
+
+#: src/Stdlib/MapperConfig.php:1093
+msgid "Mapping \"{name}\": {warning}"
+msgstr ""

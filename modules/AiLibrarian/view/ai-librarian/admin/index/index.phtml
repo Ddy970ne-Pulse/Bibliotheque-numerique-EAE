@@ -9,22 +9,22 @@ $this->headTitle('AI Librarian');
 
 <div class="ai-librarian-admin">
     <p>
-        Ce module indexe le corpus (études) pour la recherche sémantique et l'assistant de
+        Ce module indexe la bibliothèque (études) pour la recherche sémantique et l'assistant de
         questions/réponses. Voir <code>docs/architecture-ia.md</code> pour le détail du fonctionnement
-        et du cloisonnement au corpus.
+        et du cloisonnement à la bibliothèque.
     </p>
 
     <p>
         La réindexation recalcule les extraits et vecteurs sémantiques de tous les items.
-        À relancer après un import ou une modification importante du corpus.
+        À relancer après un import ou une modification importante de la bibliothèque.
     </p>
 
     <a href="<?= $this->escapeHtmlAttr($this->url('admin/ai-librarian/reindex')) ?>" class="button">
-        Réindexer le corpus
+        Réindexer la bibliothèque
     </a>
 
     <p class="notes">
-        Pour un corpus volumineux, cette opération peut être longue : envisager de la déplacer vers
+        Pour une bibliothèque volumineuse, cette opération peut être longue : envisager de la déplacer vers
         une tâche en arrière-plan (<code>Omeka\Job</code>) plutôt qu'un traitement synchrone si elle
         dépasse le délai d'exécution PHP configuré.
     </p>
