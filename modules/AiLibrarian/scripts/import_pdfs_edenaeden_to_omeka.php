@@ -165,7 +165,7 @@ while (($row = fgetcsv($fh, 0, ';')) !== false) {
     $text = '';
     if ($apply) {
         $out = [];
-        exec("pdftotext -enc UTF-8 -nopgbrk " . escapeshellarg($pdfPath) . " - 2>/dev/null", $out);
+        exec("pdftotext -enc UTF-8 -raw " . escapeshellarg($pdfPath) . " - 2>/dev/null", $out);
         $text = implode("\n", $out);
         // Normaliser quand même : certains PDFs ont des caractères composés
         if (class_exists('\Normalizer')) {

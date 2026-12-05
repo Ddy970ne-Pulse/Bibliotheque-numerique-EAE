@@ -34,3 +34,7 @@ _backups_corpus/
 # Corpus généré par scripts/export_corpus_to_omeka_csv.py (regénérable)
 omeka_exports/
 
+
+# Claude Code local
+.claude/
+skill.md
