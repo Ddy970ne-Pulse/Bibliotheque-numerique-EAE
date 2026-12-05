@@ -1707,33 +1707,64 @@ function extractTurnAsText(turn) {
   const a = turn.answer || {};
   const s = (a.answer && typeof a.answer === 'object') ? a.answer : a;
 
-  if (s.definition) {
-    lines.push('— Définition —');
-    lines.push(s.definition);
-    lines.push('');
-  }
-  if (Array.isArray(s.notions_cles) && s.notions_cles.length) {
-    lines.push('— Notions clés —');
-    s.notions_cles.forEach(n => lines.push('• ' + (typeof n === 'object' ? (n.notion || JSON.stringify(n)) : n)));
-    lines.push('');
-  }
-  if (Array.isArray(s.ancrage_biblique) && s.ancrage_biblique.length) {
-    lines.push('— Ancrage biblique —');
-    s.ancrage_biblique.forEach(v => {
-      if (typeof v === 'object') {
-        const ref = v.reference || '';
-        const cite = v.citation || '';
-        lines.push(`• ${ref}${cite ? ' — ' + cite : ''}`);
-      } else {
-        lines.push('• ' + v);
+  // V2.7 : nouveau format pedagogique intro + blocs + conclusion
+  const isV27 = Array.isArray(s.blocs) && s.blocs.length > 0;
+  if (isV27) {
+    if (s.intro) {
+      lines.push(s.intro);
+      lines.push('');
+    }
+    s.blocs.forEach((bloc, idx) => {
+      if (bloc.extrait && String(bloc.extrait).trim()) {
+        lines.push(`📖 Extrait${bloc.source ? ' (' + bloc.source + ')' : ''} :`);
+        lines.push(`« ${bloc.extrait} »`);
+        lines.push('');
+      }
+      if (bloc.enseignement) {
+        lines.push('💡 Enseignement :');
+        lines.push(bloc.enseignement);
+        lines.push('');
+      }
+      if (idx < s.blocs.length - 1) {
+        lines.push('---');
+        lines.push('');
       }
     });
-    lines.push('');
-  }
-  if (Array.isArray(s.methodologie) && s.methodologie.length) {
-    lines.push('— Méthodologie appliquée —');
-    s.methodologie.forEach(m => lines.push('• ' + m));
-    lines.push('');
+    if (s.conclusion && String(s.conclusion).trim()) {
+      lines.push('— Synthèse —');
+      lines.push(s.conclusion);
+      lines.push('');
+    }
+  } else {
+    // Legacy : ancien format
+    if (s.definition) {
+      lines.push('— Définition —');
+      lines.push(s.definition);
+      lines.push('');
+    }
+    if (Array.isArray(s.notions_cles) && s.notions_cles.length) {
+      lines.push('— Notions clés —');
+      s.notions_cles.forEach(n => lines.push('• ' + (typeof n === 'object' ? (n.notion || JSON.stringify(n)) : n)));
+      lines.push('');
+    }
+    if (Array.isArray(s.ancrage_biblique) && s.ancrage_biblique.length) {
+      lines.push('— Ancrage biblique —');
+      s.ancrage_biblique.forEach(v => {
+        if (typeof v === 'object') {
+          const ref = v.reference || '';
+          const cite = v.citation || '';
+          lines.push(`• ${ref}${cite ? ' — ' + cite : ''}`);
+        } else {
+          lines.push('• ' + v);
+        }
+      });
+      lines.push('');
+    }
+    if (Array.isArray(s.methodologie) && s.methodologie.length) {
+      lines.push('— Méthodologie appliquée —');
+      s.methodologie.forEach(m => lines.push('• ' + m));
+      lines.push('');
+    }
   }
 
   const sources = turn.answer && turn.answer.sources;
@@ -1801,6 +1832,70 @@ function backendAnswerToHTML(answer) {
     </div>`;
   }
 
+  // ================================================================
+  // V2.7 — Nouveau format pédagogique : intro + blocs 📖/💡 + conclusion
+  // ================================================================
+  const isV27 = Array.isArray(structured.blocs) && structured.blocs.length > 0;
+
+  if (isV27) {
+    // INTRO pédagogique
+    if (structured.intro) {
+      html += `<div class="block" style="margin-bottom:28px;">
+        <p style="font-size:15px;line-height:1.7;color:var(--encre);margin:0;">${highlightTerms(structured.intro)}</p>
+      </div>`;
+    }
+
+    // BLOCS Extrait + Enseignement
+    structured.blocs.forEach((bloc, idx) => {
+      const hasExtract = bloc.extrait && String(bloc.extrait).trim().length > 0;
+      const extractHtml = hasExtract ? `
+        <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:14px;padding:14px 18px;background:rgba(139,14,24,0.04);border-left:3px solid var(--cardinal);border-radius:4px;">
+          <div style="font-size:22px;flex-shrink:0;line-height:1;">📖</div>
+          <div style="flex:1;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--cardinal);text-transform:uppercase;margin-bottom:6px;">
+              Extrait${bloc.source ? ' · ' + bloc.source : ''}
+            </div>
+            <blockquote style="font-style:italic;font-size:14px;line-height:1.6;color:var(--encre-douce);margin:0;padding:0;border:none;">
+              « ${highlightTerms(bloc.extrait)} »
+            </blockquote>
+          </div>
+        </div>
+      ` : '';
+
+      const teachingHtml = bloc.enseignement ? `
+        <div style="display:flex;gap:14px;align-items:flex-start;padding:4px 0 0 4px;">
+          <div style="font-size:22px;flex-shrink:0;line-height:1;">💡</div>
+          <div style="flex:1;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--cardinal);text-transform:uppercase;margin-bottom:6px;">
+              Enseignement
+            </div>
+            <p style="font-size:14px;line-height:1.7;color:var(--encre);margin:0;">
+              ${highlightTerms(bloc.enseignement)}
+            </p>
+          </div>
+        </div>
+      ` : '';
+
+      html += `<div class="bloc-pedagogique" style="margin-bottom:32px;${idx < structured.blocs.length - 1 ? 'padding-bottom:28px;border-bottom:1px dashed rgba(139,14,24,0.15);' : ''}">
+        ${extractHtml}
+        ${teachingHtml}
+      </div>`;
+    });
+
+    // CONCLUSION optionnelle
+    if (structured.conclusion && String(structured.conclusion).trim().length > 0) {
+      html += `<div class="block" style="margin-top:28px;padding-top:20px;border-top:2px solid rgba(139,14,24,0.15);">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--cardinal);text-transform:uppercase;margin-bottom:8px;">Synthèse</div>
+        <p style="font-size:15px;line-height:1.7;color:var(--encre);font-weight:500;margin:0;">${highlightTerms(structured.conclusion)}</p>
+      </div>`;
+    }
+
+    return html;
+  }
+
+  // ================================================================
+  // LEGACY — ancien format (fallback)
+  // ================================================================
   if (structured.definition) {
     html += `<div class="block">
       <div class="block-label">Définition</div>
@@ -1826,22 +1921,21 @@ function backendAnswerToHTML(answer) {
     </div>`;
   }
 
-    // Méthodologie
-    if (Array.isArray(structured.methodologie) && structured.methodologie.length > 0) {
-      const millerRules = structured.methodologie.filter(m => /^Règle (de Miller |#)/i.test(m));
-      const autres = structured.methodologie.filter(m => !/^Règle (de Miller |#)/i.test(m));
-      html += `<div class="block">
-        <div class="block-label">Méthodologie appliquée</div>
-        ${millerRules.length > 0 ? `
-          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gris-brume);text-transform:uppercase;margin:8px 0 4px;">↳ Règles de Miller citées</div>
-          <ul>${millerRules.map(m => `<li class="methodo">${m}</li>`).join('')}</ul>
-        ` : ''}
-        ${autres.length > 0 ? `
-          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gris-brume);text-transform:uppercase;margin:14px 0 4px;">↳ Méthodes complémentaires</div>
-          <ul>${autres.map(m => `<li class="methodo">${m}</li>`).join('')}</ul>
-        ` : ''}
-      </div>`;
-    }
+  if (Array.isArray(structured.methodologie) && structured.methodologie.length > 0) {
+    const millerRules = structured.methodologie.filter(m => /^Règle (de Miller |#)/i.test(m));
+    const autres = structured.methodologie.filter(m => !/^Règle (de Miller |#)/i.test(m));
+    html += `<div class="block">
+      <div class="block-label">Méthodologie appliquée</div>
+      ${millerRules.length > 0 ? `
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gris-brume);text-transform:uppercase;margin:8px 0 4px;">↳ Règles de Miller citées</div>
+        <ul>${millerRules.map(m => `<li class="methodo">${m}</li>`).join('')}</ul>
+      ` : ''}
+      ${autres.length > 0 ? `
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gris-brume);text-transform:uppercase;margin:14px 0 4px;">↳ Méthodes complémentaires</div>
+        <ul>${autres.map(m => `<li class="methodo">${m}</li>`).join('')}</ul>
+      ` : ''}
+    </div>`;
+  }
 
   return html;
 }
@@ -1853,9 +1947,20 @@ function extractAnswerAsText(structured) {
   if (typeof structured === 'string') return structured;
   if (!structured || typeof structured !== 'object') return '';
   const parts = [];
-  if (structured.definition) parts.push(structured.definition);
-  if (Array.isArray(structured.notions_cles)) parts.push(structured.notions_cles.join(' | '));
-  if (Array.isArray(structured.methodologie)) parts.push(structured.methodologie.join(' | '));
+  // V2.7 format pedagogique
+  if (structured.intro) parts.push(structured.intro);
+  if (Array.isArray(structured.blocs)) {
+    structured.blocs.forEach(b => {
+      if (b.enseignement) parts.push(b.enseignement);
+    });
+  }
+  if (structured.conclusion) parts.push(structured.conclusion);
+  // Legacy fallback
+  if (parts.length === 0) {
+    if (structured.definition) parts.push(structured.definition);
+    if (Array.isArray(structured.notions_cles)) parts.push(structured.notions_cles.join(' | '));
+    if (Array.isArray(structured.methodologie)) parts.push(structured.methodologie.join(' | '));
+  }
   return parts.join(' — ');
 }
 

@@ -810,16 +810,47 @@ PROMPT;
         if ($structured) {
             $json = $this->extractJson($raw);
             $decoded = json_decode($json, true);
+
+            // V2.7 : nouveau format pédagogique {intro, blocs, conclusion}
+            if (is_array($decoded)
+                && isset($decoded['intro'])
+                && isset($decoded['blocs'])
+                && is_array($decoded['blocs'])) {
+                // Rétro-compatibilité : rempli aussi les anciens champs pour les
+                // vues qui ne sont pas encore migrées vers le nouveau format.
+                $decoded['definition'] = $decoded['intro'];
+                $decoded['notions_cles'] = array_map(
+                    fn($b) => $b['enseignement'] ?? '',
+                    $decoded['blocs']
+                );
+                $decoded['ancrage_biblique'] = [];
+                $decoded['methodologie'] = [];
+                return $decoded;
+            }
+
+            // Ancien format rétro-compatible (si LLM renvoie encore l'ancien schema)
             if (is_array($decoded)
                 && isset($decoded['definition'])
                 && isset($decoded['notions_cles'])
                 && isset($decoded['ancrage_biblique'])
                 && isset($decoded['methodologie'])) {
+                // Convertit en nouveau format V2.7
+                $decoded['intro'] = $decoded['definition'];
+                $decoded['blocs'] = array_map(
+                    fn($n) => ['extrait' => '', 'source' => '', 'enseignement' => (string)$n],
+                    (array)$decoded['notions_cles']
+                );
+                $decoded['conclusion'] = '';
                 return $decoded;
             }
-            // Fallback : JSON invalide, on retourne le texte brut avec un warning
-            $this->logDebug('[V1.7] JSON structure invalide, fallback texte brut : ' . mb_substr($raw, 0, 200));
+
+            // Fallback : JSON invalide
+            $this->logDebug('[V2.7] JSON structure invalide, fallback texte brut : ' . mb_substr($raw, 0, 200));
             return [
+                'intro' => $raw,
+                'blocs' => [],
+                'conclusion' => '',
+                // Rétro-compat
                 'definition' => $raw,
                 'notions_cles' => [],
                 'ancrage_biblique' => [],
@@ -838,39 +869,37 @@ PROMPT;
     private function getStructuredMorphologyPrompt(): string
     {
         return <<<PROMPT
---- MORPHOLOGIE DOCTRINALE (sortie JSON strict) ---
+--- MORPHOLOGIE PEDAGOGIQUE V2.7 (sortie JSON strict) ---
 
-LANGUE OBLIGATOIRE : tu dois rediger INTEGRALEMENT en FRANCAIS. Jamais en anglais. Jamais en langue mixte. Les reponses sont destinees a des etudiants francophones de l'institution. Chaque champ (definition, notions_cles, ancrage_biblique.citation, methodologie) doit etre en francais naturel.
+LANGUE OBLIGATOIRE : tu dois rediger INTEGRALEMENT en FRANCAIS. Jamais en anglais.
+Jamais en langue mixte. Les reponses sont destinees a des etudiants francophones.
 
-Pour cette question, tu DOIS retourner UNIQUEMENT un objet JSON valide, sans aucun texte autour, avec exactement 4 champs :
+FORMAT DE SORTIE : tu DOIS retourner UNIQUEMENT un objet JSON valide, sans aucun
+texte autour, avec exactement 4 champs :
 
 {
-  "definition": "Definition claire et directe du concept demande, 2 a 4 phrases. Presente la doctrine directement (regles 9-10), pas de 'selon' ou 'd'apres'. Integre les distinctions doctrinales importantes du mouvement.",
-  "notions_cles": [
-    "Notion cle 1 avec sa breve explication ancree dans les extraits",
-    "Notion cle 2 ..."
+  "intro": "Introduction pedagogique 2 a 4 phrases qui situe la reponse et annonce ce qui va suivre. Presente la doctrine DIRECTEMENT (regles 9-10), pas de 'selon' ou 'd'apres'. L'etudiant doit comprendre d'emblee le point d'arrivee.",
+  "blocs": [
+    {
+      "extrait": "Passage VERBATIM ou tres proche du texte source, 1 a 3 phrases. Doit etre un vrai passage reconnaissable de l'etude, pas une paraphrase. Entre guillemets francais implicites (ne pas les mettre toi-meme). Si impossible d'extraire verbatim, mets une chaine vide : le bloc affichera uniquement l'enseignement.",
+      "source": "Source N (ex: 'Source 1')",
+      "enseignement": "Expose pedagogique 3 a 6 phrases qui explique ce que l'extrait enseigne, ce qu'il implique doctrinalement, et comment il eclaire la question. Integre l'ancrage biblique directement (ex: 'comme l'ecrit Jeremie 31:33 : la loi dans les coeurs'). Mentionne les regles de Miller mobilisees en fin de phrase quand pertinent (ex: '(convergence Miller #4)'). C'est le coeur pedagogique du bloc."
+    }
   ],
-  "ancrage_biblique": [
-    { "reference": "Livre chapitre:versets", "citation": "Texte exact du verset si connu, sinon breve description de son role" },
-    ...
-  ],
-  "methodologie": [
-    "Regle de Miller #N : intitule si applicable",
-    "Ligne-sur-ligne : parallelisme applique",
-    "Chazon vs Mareh si pertinent",
-    "Dispensation, chiasme, type/anti-type quand applicable"
-  ]
+  "conclusion": "Conclusion synthetique optionnelle 1 a 2 phrases qui ferme la reponse. Peut etre vide."
 }
 
 REGLES DE COMPOSITION :
-- 3 a 6 notions cles maximum, ordonnees par importance doctrinale
-- 3 a 6 references bibliques, prioriser celles explicitement citees dans les extraits
-- La methodologie DOIT citer les Regles de Miller applicables (Miller a defini 14 regles hermeneutiques ; les plus utilisees sont : #4 rassembler toutes les Ecritures, #5 l'Ecriture s'interprete elle-meme, #10 double application, #11 jour = annee, #12 accomplissements multiples, #13 convergence sans contradiction)
+- 3 a 5 blocs `extrait+enseignement`, chacun exposant UN point doctrinal majeur
+- Les blocs doivent s'enchainer logiquement (fondement → mecanisme → implication → application)
+- Chaque bloc = 1 extrait verbatim court + 1 enseignement pedagogique approfondi
+- Si l'etude demandee existe dans les extraits mais n'aborde pas le concept frontalement :
+  expose quand meme ce que l'etude enseigne SUR LE SUJET (regle 22)
 - Aucune donnee extra-biblique ni theologie exterieure au mouvement
 - Aucun texte hors du JSON. Aucune balise markdown. Aucun preambule.
 
-Si tu ne peux pas repondre sur ce concept (absent des extraits), retourne :
-{ "definition": "Ce concept n'est pas traite dans les extraits fournis.", "notions_cles": [], "ancrage_biblique": [], "methodologie": [] }
+Si tu ne peux vraiment pas repondre (aucune etude pertinente dans les extraits) :
+{ "intro": "Les extraits fournis ne contiennent pas d'enseignement pertinent sur ce sujet.", "blocs": [], "conclusion": "" }
 PROMPT;
     }
 
